@@ -137,12 +137,14 @@ legacyUrl: /tech/2025/.../ # 存量文章专用，绝对不要改也不要给新
 ## content-ops/ 与分发
 
 `content-ops/` 是写作台：策略、项目事实口径、发布计划、证据快照、分发流程。
+站点是主档与门面，它是主档之前（选题、证据、审校）和之后（分发、数据、复盘）的那两段。
+**整套系统的总纲是 `content-ops/README.md`** —— 怎么转、模块在哪、目录地图、状态去哪查。
 **内容运营的指挥入口是 `content-ops/runbook.md`** —— 每个环节对 agent 说什么、作者核什么。
-写作规则在 `writing-strategy.md`，平台营销在 `marketing-strategy.md`，四个平台的改写手册在 `syndication/`。
+写作规则在 `writing-strategy.md`，平台营销在 `marketing-strategy.md`，五个平台的改写手册在 `syndication/`，
+发帖素材的索引在 `assets/visual-assets.md`。
 
 **它在 `.gitignore` 里** —— 仓库是公开的，未发布档期和 go / no-go 不提前公开。
-所以**新克隆的仓库不会有这个目录，这是正常的，不要重建它**。存在时先读
-`content-ops/README.md`，那是索引。
+所以**新克隆的仓库不会有这个目录，这是正常的，不要重建它**。存在时先读总纲。
 
 分发原则：**博客是主档，平台是副本，单向同步**。上线后继续改博客是正常的，
 平台副本过时不是问题，主档错着才是。
@@ -183,18 +185,32 @@ src/
   data/resume.ts     网页版长简历数据
   data/engine.ts     gkNextEngine 指标 / 特性 / 子项目
   lib/posts.ts       文章查询与 URL 规则，draft / unlisted 过滤都在这
+  lib/tags.ts        标签配色：哈希到 12 个色槽，同一标签全站同色
+  assets/blog/       正文引用的图（相对路径引用，缺图会让 build 失败）
+  assets/projects/   简历项目图，首页引擎区也从这里取
+  assets/works/      作品集图
   layouts/           Base · Page · Post · Standalone
-  components/        home · blog · ui
+  components/        home（首页各区）· blog · ui
+  pages/             路由：/ · blog/ · works/ · engine · about · resume · cv · en/（英文版）
   pages/og/          OG 图动态生成
-  styles/global.css  设计 token
+  pages/[...legacy]  44 篇存量文章按原路径出页
+  styles/global.css  设计 token；resume.css / cv.css 只作用于各自页面
+public/
+  fonts/             自托管字体；noto-serif-sc-subset.woff2 是子集化产物，随新文章变化
+  media/             要原样拷贝、不走 sharp 的动图
 scripts/
   subset-fonts.mjs   中文子集化，dev / build 前自动跑
+  fetch-fonts.mjs    西文字体抓取，升级字体版本时才跑
   verify-urls.mjs    历史 URL 回归防线
   print-cv.mjs       /cv/ -> dist/KaimingYi-CV.pdf
   legacy-urls.json   44 个历史路径的快照
-  migrate-*.mjs      一次性迁移，已跑完，留作记录
+  migrations/        一次性迁移脚本，已跑完，不要再跑（见其中 README）
 legacy/              Jekyll 时期原始文件，不参与构建
 content-ops/         写作台，不进 git（新克隆没有是正常的）
+  README.md          系统总纲；runbook.md 日常指挥
+  writing-strategy.md · marketing-strategy.md   两份规则主档
+  projects/ · editing/ · syndication/            事实层 · 审校层 · 分发层
+  assets/ · references/ · archive/               素材 · 原始语料 · 历史快照
 ```
 
 ## 改完要跑什么

@@ -1,4 +1,4 @@
-// 由 scripts/convert-data.mjs 从 _data/cv.yml 生成。
+// 由 scripts/migrations/convert-data.mjs 从 legacy/_data/cv.yml 生成。
 // 这份数据同时驱动 /cv/ 页面与 CI 导出的 PDF —— 改这里，两处一起变。
 //
 // 排版预算：正文约 2 页 A4。每加 3~4 行正文就会多出小半页。

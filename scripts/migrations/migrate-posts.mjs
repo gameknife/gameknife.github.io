@@ -18,7 +18,7 @@ const ROOT = process.cwd();
 const IN_POSTS = path.join(ROOT, '_posts');
 const OUT_POSTS = path.join(ROOT, 'src/content/blog');
 const OUT_IMG = path.join(ROOT, 'src/assets/blog');
-const REPORT = path.join(ROOT, 'scripts/migration-report.md');
+const REPORT = path.join(ROOT, 'scripts/migrations/migration-report.md');
 
 // 正文里出现的图片前缀，全部指向本仓库
 const RAW_PREFIX =
@@ -245,4 +245,4 @@ fs.writeFileSync(REPORT, report.join('\n'), 'utf8');
 console.log(`✓ 迁移 ${done.length} 篇文章`);
 console.log(`✓ 拷贝 ${copiedImages.size} 张图片`);
 if (missingImages.size) console.log(`! ${missingImages.size} 张图片引用失效`);
-console.log(`! ${flagged.length} 篇需人工复核 —— 见 scripts/migration-report.md`);
+console.log(`! ${flagged.length} 篇需人工复核 —— 见 scripts/migrations/migration-report.md`);

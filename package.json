@@ -9,7 +9,6 @@
     "build": "node scripts/subset-fonts.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "migrate": "node scripts/migrate-posts.mjs",
     "verify:urls": "node scripts/verify-urls.mjs",
     "cv:pdf": "node scripts/print-cv.mjs",
     "fonts:subset": "node scripts/subset-fonts.mjs",

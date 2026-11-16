@@ -24,27 +24,29 @@ npm run fonts:fetch  # 重新抓取西文字体（升级版本时才需要）
 
 ```
 src/
-  content/blog/     文章（Markdown，44 篇已发布 + 12 篇 draft）
+  content/blog/     文章（Markdown，已发布与草稿同目录，靠 draft 区分）
   content/works/    作品集条目
   data/
     site.ts         站点唯一配置源：域名 / 导航 / 社交 / 定位语 / Giscus / 统计
     cv.ts           A4 简历数据 —— 同时驱动 /cv/ 页面与 CI 导出的 PDF
     resume.ts       网页版长简历数据
     engine.ts       gkNextEngine 指标 / 特性 / 子项目
+  assets/           blog（正文配图）· projects（简历与首页引擎区）· works（作品集）
   components/       home · blog · ui
-  layouts/          Base · Page · Post
-  pages/            路由
+  layouts/          Base · Page · Post · Standalone（/cv/ 专用）
+  pages/            路由，含 en/ 英文版与 og/ 分享图
   styles/global.css 设计 token
 scripts/
-  migrate-posts.mjs 一次性迁移（已跑完，留作记录）
-  convert-data.mjs  一次性数据转换（已跑完）
-  migrate-content-ops.mjs 知乎稿 -> 博客草稿，一次性（已跑完）
+  subset-fonts.mjs  中文标题字体子集化，dev / build 前自动跑
   verify-urls.mjs   历史 URL 回归防线，CI 每次构建都跑
   print-cv.mjs      /cv/ -> dist/KaimingYi-CV.pdf
   legacy-urls.json  44 个历史路径的快照
+  migrations/       一次性迁移脚本（已跑完，留作记录，不要再跑）
 legacy/             Jekyll 时期的原始文件，不参与构建，确认后可删
 content-ops/        写作台：策略、发布计划、证据、分发流程。不进 git
 ```
+
+逐文件的说明与踩坑见 [AGENTS.md](AGENTS.md)「目录地图」。
 
 ## 写一篇新文章
 
@@ -95,13 +97,13 @@ Lora 衬线、荧光笔链接、`<dl>` 30/70 双栏。样式全部收在 `.resum
 不依赖 Google Fonts —— 国内拉不下来就会退回系统字体，中文标题变回 SimSun。
 
 - **中文标题** Noto Serif SC。`scripts/subset-fonts.mjs` 在每次 `npm run build` / `npm run dev` 前跑一次，
-  扫描 `src/` 里出现过的全部中文字符做真子集：24 MB → 约 290 kB。
+  扫描 `src/` 里出现过的全部中文字符做真子集：24 MB → 约 370 kB（随新文章带入的字符缓慢增长）。
   **新文章带进来的新字会自动收进去**，不会出现豆腐块。
 - **西文与等宽** Fraunces / JetBrains Mono，`/resume/` 另用 Lora / Playfair Display。
   这些由 `scripts/fetch-fonts.mjs` 一次性抓到 `public/fonts/`，升级字体版本时重跑。
 - `/cv/` 走系统 Helvetica 栈，一个 Web Font 都不加载。
 
-每页字体开销约 442 kB，且全站是同样三个文件 —— 翻到第二页就全部命中缓存。
+每页字体开销 500 kB 出头（子集加 Fraunces、JetBrains Mono 的拉丁子集），且全站是同样三个文件 —— 翻到第二页就全部命中缓存。
 
 **等宽字体有两个变量，别混用：**
 
@@ -134,13 +136,13 @@ G−B 随明度递增（底 2 → 分割线 4 → 文字 7~9）：暗处近乎�
 
 推到 `master` 自动构建部署。**首次启用需要手动把仓库 Settings → Pages → Source 从 "Deploy from a branch" 改成 "GitHub Actions"**，改完之前 workflow 跑绿也不会上线。
 
-## 待接入
+## 接入状态
 
-`src/data/site.ts` 里三个字段留空，填上即生效：
+`src/data/site.ts` 里这几项填上即生效，留空则不渲染：
 
-- `giscus.*` —— GitHub Discussions 评论（在 <https://giscus.app> 生成）
-- `analyticsToken` —— Cloudflare Web Analytics
-- `social` 里的知乎 / B 站链接目前是推测的，需要核对
+- `giscus.*` —— GitHub Discussions 评论，已接入
+- `analyticsToken` —— Cloudflare Web Analytics，已接入
+- `social` —— 知乎 / B 站链接还没逐一核对过落地页
 
 ## License
 

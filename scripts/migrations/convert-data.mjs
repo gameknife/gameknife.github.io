@@ -83,7 +83,7 @@ const education = read('education.yml').map((e) => ({
   qualification: e.qualification, school: e.school,
 }));
 
-const resumeTs = `// 由 scripts/convert-data.mjs 从 _data/{jobs,skills,projects,education}.yml 生成。
+const resumeTs = `// 由 scripts/migrations/convert-data.mjs 从 legacy/_data/{jobs,skills,projects,education}.yml 生成。
 // 已剥离原先混在 YAML 里的 <ul>/<li>/<lis> 标签 —— 这里只有数据，排版归组件管。
 
 export interface ProjectGroup { heading: string; items: string[] }
@@ -108,7 +108,7 @@ export const projects: Project[] = ${JSON.stringify(projects, null, 2)};
 
 // ── cv.yml -> cv.ts ──────────────────────────────────────────────────────
 const cv = read('cv.yml');
-const cvTs = `// 由 scripts/convert-data.mjs 从 _data/cv.yml 生成。
+const cvTs = `// 由 scripts/migrations/convert-data.mjs 从 legacy/_data/cv.yml 生成。
 // 这份数据同时驱动 /cv/ 页面与 CI 导出的 PDF —— 改这里，两处一起变。
 //
 // 排版预算：正文约 2 页 A4。每加 3~4 行正文就会多出小半页。
