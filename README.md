@@ -20,6 +20,13 @@ npm run fonts:subset # 单独重跑中文子集
 npm run fonts:fetch  # 重新抓取西文字体（升级版本时才需要）
 ```
 
+```bash
+npm run ops          # 工作台：汇总写作与分发进度，生成页面并打开浏览器
+npm run ops:print    # 同上，只在终端打印摘要（给 agent 用）
+```
+
+工作台依赖本地的 `content-ops` 链接（指向私有仓库），见下文「工作台」一节。
+
 ## 目录
 
 ```
@@ -43,15 +50,16 @@ scripts/
   legacy-urls.json  44 个历史路径的快照
   migrations/       一次性迁移脚本（已跑完，留作记录，不要再跑）
 legacy/             Jekyll 时期的原始文件，不参与构建，确认后可删
-content-ops/        写作台：策略、发布计划、证据、分发流程。不进 git
+content-ops ->      写作台：策略、发布计划、证据、分发流程。指向私有仓库的符号链接，不进 git
 ```
 
 逐文件的说明与踩坑见 [AGENTS.md](AGENTS.md)「目录地图」。
 
 ## 写一篇新文章
 
-选题、事实口径和发布计划在 `content-ops/`（不进 git，见该目录的 `README.md`）。
-**文章本体一律在 `src/content/blog/`** —— 草稿和已发布同处一地，靠 `draft` 区分。
+选题、事实口径和发布计划在 `content-ops/`（私有，见该目录的 `README.md`）。
+**文章本体在 `src/content/blog/`** —— 草稿和已发布同处一地，靠 `draft` 区分。
+例外是取材于私人生活的稿子：仓库公开，草稿进 git 就人人可读，所以它们在 `content-ops/drafts/` 写，go 那天才搬进来。
 
 在 `src/content/blog/` 新建 `YYYY-MM-DD-slug.md`：
 
@@ -78,6 +86,32 @@ zhihu: https://...      # 可选，同步到知乎后填上，文章页会显示
 
 上线之后继续改是正常的 —— 博客是唯一主档，同步到知乎/公众号/小红书的是某个时间点的
 副本，不回流。完整流程见 `content-ops/writing-strategy.md`。
+
+## 工作台
+
+每次开工先跑一次，回答三件事：做了什么、接下来能做什么、漏了什么。
+
+```bash
+npm run ops          # 生成页面、打印摘要、用默认浏览器打开
+npm run ops:print    # 只在终端打印摘要，不开浏览器
+```
+
+页面分四块：
+
+- **遗漏**：已发布文章里残留的 `TODO 配图`、平台断更、搁置太久的平台副本、没回填的数据、
+  没推送的提交、没进 git 的草稿、写作台在私有仓库里有没有提交和推送；
+- **待决定**：文档里标给本人拍板的事；
+- **下一步**：按状态分组的草稿队列、各平台的节奏、可以同步的篇目、待办与候选选题。
+  每一条附一句可以直接复制给 agent 的指令；
+- **已经做了**：进度条，和最近 120 天的上线与发布记录。
+
+状态全部从源头现算 —— 文章 frontmatter、平台帖子文件头、数据表、待办清单、git ——
+不另外维护台账，所以不会过期。它只读，除了自己生成的页面什么都不改。
+
+工作台本体在 `content-ops/dashboard/`，和写作台一起住在私有仓库里：它要读未发布的档期。
+站点根目录的 `content-ops` 是指向 `../SecondBrain/content-ops` 的符号链接，不进 git。
+新克隆的仓库里没有这个链接，`npm run ops` 只会打一句说明然后正常退出，这是预期行为。
+命令由 `scripts/ops.mjs` 转发（顺带把站点根目录用 `SITE_ROOT` 传过去），识别状态的写法约定见 `content-ops/README.md`。
 
 ## /resume/ 与 /cv/
 

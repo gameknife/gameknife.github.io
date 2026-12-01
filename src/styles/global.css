@@ -273,6 +273,31 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
   font-style: italic;
 }
 .prose blockquote p { color: inherit; }
+/* 旁注：和正文并行的另一条线（比如把减重类比成性能优化），不是引文。
+   引文走 blockquote（左线 + 衬线斜体）；旁注是一块安静的底，顶上一个等宽小标签，
+   字不斜 —— 两者一眼分得开。用法（内部前后留空行，里面才会按 Markdown 解析）：
+     <aside class="note" data-label="性能对照">
+
+     正文……
+
+     </aside> */
+.prose aside.note {
+  padding: .95em 1.2em 1em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.prose aside.note[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: .5em;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.prose aside.note > * + * { margin-top: .7em; }
+.prose aside.note p { font-size: .95em; }
 .prose :not(pre) > code {
   font-family: var(--font-code);
   background: var(--surface-2);

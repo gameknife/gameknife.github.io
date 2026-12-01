@@ -10,8 +10,9 @@ node_modules/
 Thumbs.db
 
 # 写作台。仓库是公开的，发布计划、未发布档期和 go / no-go 不提前公开。
-# 代价是这个目录没有版本历史 —— 见 content-ops/README.md，需要独立备份。
-content-ops/
+# 本体在私有仓库 ../SecondBrain/content-ops，这里是指向它的符号链接。
+# 不带斜杠：带斜杠的模式只匹配目录，git 把符号链接当文件，会漏过去。
+content-ops
 
 # 编辑器
 .idea/

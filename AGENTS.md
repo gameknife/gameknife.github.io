@@ -23,6 +23,8 @@ npm install && npm run dev
 | `npm run check` | `astro check`，类型 + content schema 校验 |
 | `npm run verify:urls` | 历史 URL 回归防线，**CI 每次构建都跑** |
 | `npm run preview` | 预览构建产物（站内搜索只有这里能用） |
+| `npm run ops:print` | 工作台摘要：遗漏、待拍板、草稿队列、平台节奏、进度。**做内容运营的活之前先跑**。没有 `content-ops` 链接时只打一句说明 |
+| `npm run ops` | 同上，并生成页面用浏览器打开 —— 给作者用，agent 跑 `ops:print` 就够 |
 
 ## 三条硬规矩
 
@@ -59,7 +61,7 @@ npm install && npm run dev
 文章本体一律在 `src/content/blog/`，**草稿和已发布同处一地**，靠 frontmatter 的 `draft` 区分。
 
 ```text
-content-ops/ 选题卡与证据（不进 git）
+content-ops/ 选题卡与证据（私有，见下文「content-ops 与分发」）
   → src/content/blog/YYYY-MM-DD-slug.md，draft: true
   → npm run dev 里按最终 URL 边写边看
   → 删掉 draft: true 那一行 → 上线
@@ -67,6 +69,11 @@ content-ops/ 选题卡与证据（不进 git）
 
 `draft: true` 在 dev 里可见，生产构建被 `src/lib/posts.ts` 的 `allPosts()` 过滤掉，不进列表 / RSS / 搜索 / sitemap。
 **发布就是删掉一行** —— 文件名、图片相对路径、URL 都不变。
+
+**这个仓库是公开的**：草稿一进 git，在 GitHub 上就人人可读，只是不上站。所以按取材分流 ——
+技术笔记、devlog 来的稿子照上面在这里写；取材于私人生活（健康、家庭、财务、职业去留）的稿子
+在 `content-ops/drafts/` 写，同样的文件名和 frontmatter，go 那天才整文件搬进 `src/content/blog/`。
+想提前按最终 URL 看，临时复制一份过来，看完删掉，别在这边改，也别提交。
 
 ### frontmatter
 
@@ -131,7 +138,7 @@ legacyUrl: /tech/2025/.../ # 存量文章专用，绝对不要改也不要给新
   它是最容易混进来的外来句式，想强调就直接说 Y。
 
 完整的声调与事实规则在 `content-ops/writing-strategy.md` §4–§5，改稿流程在
-`content-ops/editing/`（该目录不进 git，新克隆没有）。
+`content-ops/editing/`（私有，新克隆没有）。
 本节是它的最小可执行子集，两边冲突时以 content-ops 为准。
 
 ## content-ops/ 与分发
@@ -143,8 +150,12 @@ legacyUrl: /tech/2025/.../ # 存量文章专用，绝对不要改也不要给新
 写作规则在 `writing-strategy.md`，平台营销在 `marketing-strategy.md`，五个平台的改写手册在 `syndication/`，
 发帖素材的索引在 `assets/visual-assets.md`。
 
-**它在 `.gitignore` 里** —— 仓库是公开的，未发布档期和 go / no-go 不提前公开。
-所以**新克隆的仓库不会有这个目录，这是正常的，不要重建它**。存在时先读总纲。
+**它不在这个仓库里。** 本体在作者的私有笔记仓库 SecondBrain（`../SecondBrain/content-ops`），
+和私人笔记一起进那边的 git；这里的 `content-ops` 是指向它的符号链接，被 `.gitignore` 挡住 ——
+仓库是公开的，未发布档期和 go / no-go 不提前公开。`.gitignore` 里那条必须写成不带斜杠的 `content-ops`：
+带斜杠只匹配目录，符号链接会漏过去被提交。
+所以**新克隆的仓库没有这个链接，这是正常的，不要重建它**。存在时先读总纲；
+从私人笔记取材之前，先读 SecondBrain 根目录 `AGENTS.md` 的隐私分级。
 
 分发原则：**博客是主档，平台是副本，单向同步**。上线后继续改博客是正常的，
 平台副本过时不是问题，主档错着才是。
@@ -206,10 +217,11 @@ scripts/
   legacy-urls.json   44 个历史路径的快照
   migrations/        一次性迁移脚本，已跑完，不要再跑（见其中 README）
 legacy/              Jekyll 时期原始文件，不参与构建
-content-ops/         写作台，不进 git（新克隆没有是正常的）
+content-ops ->       ../SecondBrain/content-ops 的符号链接，写作台，不进 git（新克隆没有是正常的）
   README.md          系统总纲；runbook.md 日常指挥
   writing-strategy.md · marketing-strategy.md   两份规则主档
   projects/ · editing/ · syndication/            事实层 · 审校层 · 分发层
+  drafts/                                        取材于私人生活的草稿，go 那天才搬进 src/content/blog/
   assets/ · references/ · archive/               素材 · 原始语料 · 历史快照
 ```
 
@@ -228,17 +240,24 @@ npm run check && npm run build && npm run verify:urls
 
 ## 当前状态与待办
 
-以下为 2026-09-03 快照，改动后请顺手刷新本节：
+以下为 2026-09-08 快照（前两条 2026-11-16 复核过），改动后请顺手刷新本节：
 
-- `src/content/blog/` 共 110 篇：82 篇已发布，28 篇 `draft: true`。清单在 `content-ops/README.md`。
-  补写稿的数字全部来自私人笔记原文，**发布前需要本人核事实**。
-- ⚠️ **`2021-08-22-openlighting-ue5-lumen` 正文里还带 3 处 `<!-- TODO 配图未产出 -->`**，
-  而且它已经发布。HTML 注释读者看不见，但违反发布前检查 —— 要么补图，要么删注释认下不配图。
-  （`2026-08-15-scad-kit-terrain` 的那处已清掉；`2026-08-22-scad-procedural-rig` 的地形过程页与拼装/clip编辑动图已补齐，还剩 1 处角色 3C 动图待补录，它仍是 draft，发布前必须解决。）
-- ⚠️ **SCAD 三篇的顺序还没理顺**：上篇 `2026-08-15-scad-kit-terrain` 已发布；
-  下篇 `2026-08-22-scad-procedural-rig` 与番外 `2026-09-03-scad-astrobot-interlude`
-  都还是 draft。番外正文按「上下篇之间」写，但日期排在下篇之后，
-  且它的「下篇」链接指向一篇未发布的文章 —— 发布前要么先发下篇，要么调日期。
-  （早先的单篇版 `2026-08-29-scad-generation` 已不在目录里，同名稿问题已消解。）
+- `src/content/blog/` 共 112 篇：84 篇已发布，28 篇 `draft: true`。清单不手抄，
+  用 `grep -l '^draft: true' src/content/blog/*.md` 现查。
+  补写稿的数字全部来自私人笔记原文，**发布前需要本人核事实**，待核清单在 `content-ops/references/backfill.md`。
+  2026-11-30 起另有私有草稿在 `content-ops/drafts/`（当时 2 篇健康稿从这里挪过去），`npm run ops:print` 一并列出。
+- ⚠️ **三篇已发布文章正文里还带 `<!-- TODO 配图未产出 -->`**：
+  `2021-08-22-openlighting-ue5-lumen` 3 处，`2026-08-22-scad-procedural-rig` 1 处（角色 3C 动图），
+  `2026-07-18-gkengine-rewrite` 1 处（gnb dashboard）。
+  HTML 注释读者看不见，但违反发布前检查 —— 要么补图，要么删注释认下不配图。
+  Lumen 那篇缺的 7 张原图 2026-11-30 找到了，在 SecondBrain 的 `_Assets/`，对应关系见 `content-ops/references/backfill.md`。
+- ⚠️ **`2026-08-22-scad-procedural-rig` 这一页要下 12 MB 图**：三张动画 webp 走了 sharp，
+  `terrain_build.webp` 4.77 MB 的源文件编出 6.70 MB 的产物（涨 40%），
+  `char_compose` / `char_anim` 是 2400×1350 各 2.4 MB。站点其余部分为首屏连中文 Web Font
+  都不敢加载，这一页是个例外。动图放 `public/` 可原样拷贝（`oceanball.gif` 就是先例，
+  源与产物字节数完全一致）；`astro.config.mjs` 里的 `limitInputPixels: false` 也是被这几张图逼出来的。
+- SCAD 三篇（`2026-08-15-scad-kit-terrain`、`2026-08-22-scad-procedural-rig`、
+  `2026-09-03-scad-astrobot-interlude`）**都已发布**，顺序问题消解。
+  遗留：番外文末只挂了上篇，下篇上线后没回来补链接。
 - `src/data/site.ts` 里 `social` 的知乎 / B 站链接尚未逐一核对
   （营销策略要求建品牌前先核落地页，见 `content-ops/marketing-strategy.md` §7）。

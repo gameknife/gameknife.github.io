@@ -20,6 +20,7 @@ export const site = {
 
   social: [
     { id: 'github',   label: 'GitHub',   href: 'https://github.com/gameknife',            note: '引擎源码与开源项目' },
+    { id: 'x',        label: 'X',        href: 'https://x.com/GameKnife_',                note: '英文项目更新' },
     { id: 'zhihu',    label: '知乎',     href: 'https://www.zhihu.com/people/yi-kai-ming',  note: '技术长文同步' },
     { id: 'bilibili', label: 'B 站',     href: 'https://space.bilibili.com/17002466',      note: '引擎演示与录屏' },
     { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaimingyi',   note: '职业履历' },

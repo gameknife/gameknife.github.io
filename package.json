@@ -12,7 +12,9 @@
     "verify:urls": "node scripts/verify-urls.mjs",
     "cv:pdf": "node scripts/print-cv.mjs",
     "fonts:subset": "node scripts/subset-fonts.mjs",
-    "fonts:fetch": "node scripts/fetch-fonts.mjs"
+    "fonts:fetch": "node scripts/fetch-fonts.mjs",
+    "ops": "node scripts/ops.mjs --open",
+    "ops:print": "node scripts/ops.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",
