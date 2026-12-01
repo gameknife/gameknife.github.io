@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import { engine } from '../../data/engine';
 import { jobs } from '../../data/resume';
+import { keepSuite } from '../../data/keepsuite';
 ---
 <Base title="Kaiming Yi" description="Kaiming Yi (gameKnife) — graphics and game engine engineer in Chengdu, China. Author of gkNextEngine, a C++20 + Vulkan real-time path tracing engine.">
   <div class="shell wrap">
@@ -36,6 +37,16 @@ import { jobs } from '../../data/resume';
         <a href={engine.repo} rel="noopener" target="_blank">Source on GitHub →</a>
         <a href={engine.docs} rel="noopener" target="_blank">Documentation →</a>
       </p>
+    </section>
+
+    <section class="sec">
+      <h2>Keep Suite</h2>
+      <p>Three local-first apps I built for my own days. Data stays on your own devices, with end-to-end encrypted sync between them. Each has its own site.</p>
+      <ul class="apps">
+        {keepSuite.apps.map((a) => (
+          <li><a href={a.site} rel="noopener" target="_blank">{a.en} →</a><span>{a.role_en}</span></li>
+        ))}
+      </ul>
     </section>
 
     <section class="sec">
@@ -73,6 +84,10 @@ import { jobs } from '../../data/resume';
   .zh { font-size: .82em; opacity: .65; }
   .sec { padding-top: 2.4rem; margin-top: 2.4rem; border-top: 1px solid var(--line); }
   h2 { font-size: 1.3rem; }
+  .apps { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: .55rem; }
+  .apps li { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; }
+  .apps a { font-weight: 600; min-width: 8.5rem; text-decoration: none; }
+  .apps span { color: var(--muted); font-size: .92rem; }
   .sec > p { margin: .9rem 0 0; color: var(--text-2); }
   .metrics { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 1px;
              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

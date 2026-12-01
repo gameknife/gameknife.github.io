@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import { keepSuite } from '../../data/keepsuite';
+import keepwise from '../../assets/projects/keepwise.webp';
+import keeppace from '../../assets/projects/keeppace.webp';
+import keepdesk from '../../assets/projects/keepdesk.webp';
+
+const shots = { keepwise, keeppace, keepdesk } as const;
+---
+
+<section class="th">
+  <hr class="rule" />
+
+  <div class="shell head">
+    <p class="marker">二 · 工具</p>
+    <h2>{keepSuite.name}</h2>
+    <p class="say">
+      引擎之外，我也给自己的日子写了几个小工具：记账、记身体、开机看一眼今天。
+      三个都是本地应用，数据只存在自己的设备上。
+    </p>
+  </div>
+
+  <div class="shell row">
+    {keepSuite.apps.map((a) => (
+      <a class="plate" href={a.site} rel="noopener" target="_blank">
+        <Image src={shots[a.id]} alt={`${a.zh} ${a.en} 桌面端界面`} widths={[380, 760, 1140]} sizes="(max-width: 780px) 100vw, 380px" loading="lazy" />
+        <span class="wall-label">
+          <b>{a.zh} {a.en}</b>
+          <i>{a.role}</i>
+          <span>{a.scope}</span>
+          <span>{a.platforms}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+
+  <div class="shell tail">
+    <p>
+      三个应用共用一套 keep-suite-kit：视觉规范、窗口壳层和端到端加密的多端同步，
+      技术栈是 Tauri 2 + React + Rust。每个都有自己的网站，下载和说明在那边。
+    </p>
+    <p class="links">
+      {keepSuite.apps.map((a) => (
+        <a class="quiet-link" href={a.site} rel="noopener" target="_blank">{a.en}</a>
+      ))}
+      <a class="quiet-link" href={keepSuite.kit} rel="noopener" target="_blank">keep-suite-kit</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .th { padding-block: clamp(4rem, 11vh, 7rem) 0; }
+
+  .head { padding-block: clamp(2.5rem, 7vh, 4rem) clamp(2rem, 5vh, 3rem); }
+  h2 {
+    margin-top: 1.1rem;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 500;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50, 'WONK' 1;
+    letter-spacing: -.03em;
+  }
+  .say { margin: 1.4rem 0 0; max-width: 40ch; font-size: 1.02rem; line-height: 1.8; color: var(--ink-2); }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.2rem);
+    align-items: start;
+  }
+  .plate { display: block; color: inherit; text-decoration: none; }
+  .plate :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    transition: opacity .2s;
+  }
+  .plate:hover :global(img) { opacity: .88; }
+  .plate:hover b { color: var(--accent); }
+
+  .tail {
+    padding-top: clamp(2.5rem, 7vh, 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.6rem;
+  }
+  .tail p { margin: 0; max-width: 52ch; font-size: .97rem; line-height: 1.85; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 1.4rem; }
+
+  @media (max-width: 780px) {
+    .row { grid-template-columns: 1fr; gap: 2.4rem; }
+  }
+</style>
