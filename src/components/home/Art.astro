@@ -4,6 +4,7 @@ import stills1 from '../../assets/works/stills1.webp';
 import oilpaint1 from '../../assets/works/oilpaint1.webp';
 import oilpaint2 from '../../assets/works/oilpaint2.webp';
 import pencilpaint2 from '../../assets/works/pencilpaint2.webp';
+import Sprig from '../ui/Sprig.astro';
 
 const plates = [
   { img: oilpaint1, title: '油画', year: '2007', medium: '布面油画' },
@@ -14,6 +15,12 @@ const plates = [
 
 <section class="th">
   <hr class="rule" />
+  <!-- 收尾处从右边垂下来的一小枝，和开头那枝呼应 -->
+  <Sprig
+    class="th-sprig"
+    w={360} h={420}
+    sprigs={[{ seed: 41, x: 350, y: 10, angle: 118, length: 140, width: 1.9, depth: 4, bend: 1.5 }]}
+  />
 
   <div class="shell head">
     <p class="marker">三 · 绘画</p>
@@ -54,7 +61,15 @@ const plates = [
 </section>
 
 <style>
-  .th { padding-block: clamp(4rem, 11vh, 7rem) 0; }
+  .th { position: relative; overflow: hidden; padding-block: clamp(4rem, 11vh, 7rem) 0; }
+  .th > :not(.th-sprig) { position: relative; z-index: 1; }
+  .th :global(.th-sprig) {
+    right: max(-6vw, calc((100vw - var(--shell)) / 2 - 6rem));
+    bottom: -2rem;
+    width: min(44vw, 400px);
+    height: auto;
+  }
+  @media (max-width: 720px) { .th :global(.th-sprig) { display: none; } }
 
   .head { padding-block: clamp(2.5rem, 7vh, 4rem) clamp(2rem, 5vh, 3rem); }
   h2 {

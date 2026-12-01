@@ -27,6 +27,8 @@
   --accent-hi: #a9c2b7;
   --accent-dim:#566a61;
   --accent-soft: rgba(143, 168, 157, 0.12);
+  /* 首页线描枝条的墨色：比 --line 深一档，退在字后面。同样守 R = G。 */
+  --sprig-ink: #3a3a35;
 
   /* ── 标签 50% 透明度边框配色系统（暗色） ── */
   --tag-c0-border: rgba(144, 168, 157, 0.5); --tag-c0-color: #90a89d;
@@ -83,6 +85,7 @@
     --accent-hi: #355046;
     --accent-dim:#8ba297;
     --accent-soft: rgba(74, 103, 92, 0.08);
+    --sprig-ink: #cdcdc4;
 
     /* ── 标签 50% 透明度边框配色系统（亮色） ── */
     --tag-c0-border: rgba(74, 114, 98, 0.5);  --tag-c0-color: #3c5c50;
@@ -116,6 +119,7 @@
   --accent-hi: #355046;
   --accent-dim:#8ba297;
   --accent-soft: rgba(74, 103, 92, 0.08);
+  --sprig-ink: #cdcdc4;
 
   /* ── 标签 50% 透明度边框配色系统（亮色） ── */
   --tag-c0-border: rgba(74, 114, 98, 0.5);  --tag-c0-color: #3c5c50;

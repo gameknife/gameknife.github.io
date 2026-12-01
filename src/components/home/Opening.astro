@@ -1,8 +1,18 @@
 ---
 import { site } from '../../data/site';
+import Sprig from '../ui/Sprig.astro';
 ---
 
 <section class="op">
+  <!-- 从右下角斜伸进来的一枝，画面左半留给字 -->
+  <Sprig
+    class="op-sprig"
+    w={600} h={560}
+    sprigs={[
+      { seed: 7, x: 590, y: 550, angle: -125, length: 200, width: 2.6, depth: 4, bend: -2 },
+      { seed: 23, x: 600, y: 500, angle: -165, length: 110, width: 1.5, depth: 2, bend: 3 },
+    ]}
+  />
   <div class="shell">
     <p class="who">
       <span>{site.name_zh}</span>
@@ -29,7 +39,20 @@ import { site } from '../../data/site';
 
 <style>
   .op {
+    position: relative;
+    overflow: hidden;
     padding-block: clamp(5rem, 16vh, 9rem) clamp(3.5rem, 9vh, 6rem);
+  }
+
+  .op > .shell { position: relative; z-index: 1; }
+  .op :global(.op-sprig) {
+    right: max(-4vw, calc((100vw - var(--shell)) / 2 - 8rem));
+    bottom: 0;
+    width: min(64vw, 680px);
+    height: auto;
+  }
+  @media (max-width: 720px) {
+    .op :global(.op-sprig) { width: 92vw; right: -24vw; opacity: .7; }
   }
 
   .who {

@@ -1,0 +1,51 @@
+---
+// 装饰底纹：一枝线描。纯装饰，对读屏隐藏，不吃指针事件。
+// 位置由调用方用 class 定（绝对定位在一个 position: relative 的父级里）。
+import { growSprig, type SprigOptions } from '../../lib/branch';
+
+interface Props {
+  /** 多枝可叠在同一张画布上 */
+  sprigs: SprigOptions[];
+  /** viewBox 宽高 */
+  w: number;
+  h: number;
+  class?: string;
+}
+
+const { sprigs, w, h, class: cls } = Astro.props;
+const grown = sprigs.map(growSprig);
+---
+
+<svg
+  class:list={['sprig', cls]}
+  viewBox={`0 0 ${w} ${h}`}
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="xMidYMid meet"
+>
+  {grown.map((g) => (
+    <g>
+      {g.strokes.map((s) => <path d={s.d} stroke-width={s.w} />)}
+      <path class="leaf" d={g.leaves.join('')} />
+      {g.buds.map((b) => <circle cx={b.x} cy={b.y} r={b.r} />)}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .sprig {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    color: var(--sprig-ink);
+  }
+  .sprig path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sprig .leaf { stroke-width: .8; }
+  .sprig circle { fill: currentColor; }
+</style>
