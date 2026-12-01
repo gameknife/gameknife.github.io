@@ -16,6 +16,10 @@ interface Props {
   /** 打印页等不需要页眉页脚的场景 */
   bare?: boolean;
   noindex?: boolean;
+  /** 英文模式下的 <title>。只有做了双语的门面页才传 */
+  titleEn?: string;
+  /** 页面正文是否有英文版。false 时英文模式下只切页眉页脚，并提示正文是中文 */
+  bilingual?: boolean;
 }
 
 const {
@@ -27,9 +31,12 @@ const {
   jsonLd,
   bare = false,
   noindex = false,
+  titleEn,
+  bilingual = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${site.title}` : `${site.name_zh} / ${site.title} — ${site.headline}`;
+const pageTitleEn = titleEn ? `${titleEn} · ${site.title}` : `${site.name_en} / ${site.title} — ${site.headline_en}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL(image, site.url).href;
 
@@ -54,7 +61,7 @@ const graph = [person, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : 
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-title-en={bilingual ? pageTitleEn : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -77,6 +84,63 @@ const graph = [person, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : 
           document.documentElement.setAttribute('data-theme', next);
           try { localStorage.setItem(KEY, next); } catch (e) {}
           document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+        };
+      })();
+
+      // 原地双语。同样首绘前定，避免中文闪一下再变英文。
+      // 优先级：?lang= 参数（会被记住）→ localStorage → 浏览器语言（非中文首访给英文）→ 中文。
+      (function () {
+        var KEY = 'lang';
+        var root = document.documentElement;
+        var lang = null;
+        try {
+          var q = new URLSearchParams(location.search).get('lang');
+          if (q === 'en' || q === 'zh') { lang = q; localStorage.setItem(KEY, q); }
+        } catch (e) {}
+        if (!lang) { try { lang = localStorage.getItem(KEY); } catch (e) {} }
+        if (lang !== 'en' && lang !== 'zh') {
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          lang = 'en';
+          for (var i = 0; i < prefs.length; i++) if (/^zh/i.test(prefs[i])) { lang = 'zh'; break; }
+        }
+
+        var titleZh = null;
+        // aria-label / title / alt 不能靠 CSS 显隐：带 data-label-en / data-alt-en 的元素在这里换
+        function relabel(el) {
+          if (!el.hasAttribute('data-label-zh')) el.setAttribute('data-label-zh', el.getAttribute('aria-label') || '');
+          var label = el.getAttribute(lang === 'en' ? 'data-label-en' : 'data-label-zh');
+          el.setAttribute('aria-label', label);
+          if (el.hasAttribute('title')) el.setAttribute('title', label);
+        }
+        function apply() {
+          if (lang === 'en') root.setAttribute('data-lang', 'en'); else root.removeAttribute('data-lang');
+          root.lang = lang === 'en' ? 'en' : 'zh-CN';
+          var en = root.getAttribute('data-title-en');
+          if (en) {
+            if (titleZh === null) titleZh = document.title;
+            document.title = lang === 'en' ? en : titleZh;
+          }
+          var els = document.querySelectorAll('[data-label-en]');
+          for (var i = 0; i < els.length; i++) relabel(els[i]);
+          var imgs = document.querySelectorAll('img[data-alt-en]');
+          for (var j = 0; j < imgs.length; j++) {
+            var img = imgs[j];
+            if (!img.hasAttribute('data-alt-zh')) img.setAttribute('data-alt-zh', img.alt);
+            img.alt = img.getAttribute(lang === 'en' ? 'data-alt-en' : 'data-alt-zh');
+          }
+        }
+        if (lang === 'en') { root.setAttribute('data-lang', 'en'); root.lang = 'en'; }
+        document.addEventListener('DOMContentLoaded', apply);
+
+        window.__toggleLang = function () {
+          lang = lang === 'en' ? 'zh' : 'en';
+          try { localStorage.setItem(KEY, lang); } catch (e) {}
+          // 手动切过之后，地址栏里残留的 ?lang= 不该在刷新时把选择改回去
+          try {
+            var u = new URL(location.href);
+            if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u); }
+          } catch (e) {}
+          apply();
         };
       })();
     </script>
@@ -116,11 +180,27 @@ const graph = [person, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : 
   </head>
 
   <body>
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main"><span class="l-zh">跳到正文</span><span class="l-en" lang="en">Skip to content</span></a>
     {!bare && <Header />}
-    <main id="main">
+    {!bare && !bilingual && (
+      <p class="shell zh-only l-en" lang="en">
+        This page is in Chinese. <a href="/">English home</a> · <a href="/about/">About</a>
+      </p>
+    )}
+    <main id="main" lang={bilingual ? undefined : 'zh-CN'}>
       <slot />
     </main>
     {!bare && <Footer />}
   </body>
 </html>
+
+<style>
+  .zh-only {
+    margin: 1.2rem auto 0;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+  .zh-only a { color: var(--ink-2); }
+</style>

@@ -1,5 +1,6 @@
 ---
-import { site } from '../../data/site';
+import { site, socialLabelEn } from '../../data/site';
+import T from './T.astro';
 const year = new Date().getFullYear();
 const links = site.social.filter((s) => s.id !== 'email');
 ---
@@ -9,9 +10,9 @@ const links = site.social.filter((s) => s.id !== 'email');
   <div class="shell inner">
     <p class="sig">易恺铭 <span>Kaiming Yi</span></p>
 
-    <nav class="links" aria-label="社交账号">
+    <nav class="links" aria-label="社交账号" data-label-en="Social">
       {links.map((s) => (
-        <a href={s.href} rel={s.href.startsWith('http') ? 'me noopener' : undefined}>{s.label}</a>
+        <a href={s.href} rel={s.href.startsWith('http') ? 'me noopener' : undefined}>{'label_en' in s ? <T zh={s.label} en={socialLabelEn(s)} /> : s.label}</a>
       ))}
       <a href={`mailto:${site.email}`}>Email</a>
     </nav>

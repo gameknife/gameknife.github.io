@@ -1,6 +1,7 @@
 ---
 import { site } from '../../data/site';
 import Sprig from '../ui/Sprig.astro';
+import T from '../ui/T.astro';
 ---
 
 <section class="op">
@@ -15,24 +16,33 @@ import Sprig from '../ui/Sprig.astro';
   />
   <div class="shell">
     <p class="who">
-      <span>{site.name_zh}</span>
-      <i>{site.name_en} · gameKnife</i>
+      <span><T zh={site.name_zh} en={site.name_en} /></span>
+      <i><span class="l-zh">{site.name_en} · </span>gameKnife</i>
     </p>
 
-    <h1>
+    <h1 class="l-zh">
       我写引擎，<br />
       也画画。
     </h1>
+    <h1 class="l-en" lang="en">
+      I build engines.<br />
+      I also paint.
+    </h1>
 
-    <p class="thesis">
+    <p class="thesis l-zh">
       业余在写一个自己的引擎，从 2024 年 5 月写到现在。
       画是以前画的，下面放了几张。
     </p>
+    <p class="thesis l-en" lang="en">
+      In my spare time I have been writing my own engine since May 2024.
+      The paintings are older. A few of them are further down.
+    </p>
 
     <p class="prov wall-label">
-      <b>十五年实时图形与游戏开发</b>
-      <i>腾讯天美 · 完美世界 · 永航科技 · 搜狐畅游</i>
-      <a class="quiet-link" href="/resume/">完整履历</a>
+      <b><T zh="十五年实时图形与游戏开发" en="Fifteen years in real-time graphics and games" /></b>
+      <i><T zh="腾讯天美 · 完美世界 · 永航科技 · 搜狐畅游" en="Tencent TiMi · Perfect World · Horizon3D · Changyou" /></i>
+      <a class="quiet-link l-zh" href="/resume/">完整履历</a>
+      <a class="quiet-link l-en" lang="en" href="/en/cv/">Full CV</a>
     </p>
   </div>
 </section>
@@ -69,6 +79,8 @@ import Sprig from '../ui/Sprig.astro';
     color: var(--muted);
     text-transform: none;
   }
+  /* .3em 是给两个汉字撑开用的，拉丁字母这么拉就散了 */
+  .who :global(span[lang='en']) { letter-spacing: .14em; }
   .who i {
     font-family: var(--font-mono);
     font-style: normal;

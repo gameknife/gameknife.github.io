@@ -37,6 +37,7 @@ npm install && npm run dev
 
 - 关键页：`/`、`/blog/`、`/engine/`、`/works/`、`/resume/`、`/cv/`、`/about/`、`/404.html`
 - 旧栏目页（靠 `astro.config.mjs` 的 redirects 接住）：`/gallery/`、`/art/`、`/tech/`、`/life/`
+- 英文入口：`/en/`、`/en/about/`（重定向到 `?lang=en`）、`/en/cv/`（实页）
 
 **不要改任何文章的 `legacyUrl`，不要删这些路由。** 这是十年外链和搜索权重的落点。
 
@@ -174,6 +175,20 @@ legacyUrl: /tech/2025/.../ # 存量文章专用，绝对不要改也不要给新
 
 **这两个等宽变量别混用。**
 
+## 中英双语
+
+不是两套页面，是**原地切换**：两种语言都在构建时写进同一份 HTML，`Base.astro` 的首绘前脚本
+给 `<html>` 设 `data-lang="en"`，`global.css` 按它显隐 `.l-zh` / `.l-en`。没有 JS 时就是中文。
+
+- 选择记在 `localStorage.lang`；`?lang=en` / `?lang=zh` 会覆盖并记住，发英文链接就用它。
+  都没有时看浏览器语言：非中文首访给英文。
+- 只有门面页有英文正文：首页（`home/` 六个区）和 `/about/`（`about.mdx` 里中英各一块）。
+  页面在 `Base` / `Page` 上标 `bilingual`；没标的页面在英文模式下只切页眉页脚，正文上方提示「This page is in Chinese」。
+- 行内短串用 `<T zh="…" en="…" />`（`components/ui/T.astro`），成段的在块元素上加 `class="l-en" lang="en"`。
+  `aria-label` / `alt` 不能靠 CSS 显隐，写成 `data-label-en` / `data-alt-en`，脚本切换时换。
+- **改了门面页的中文，记得对一下英文那块** —— 两边不会自动同步。
+- `/en/cv/` 是独立的英文简历（打印产物），不参与切换。
+
 ## 两个页面是特例
 
 - **`/resume/`** 是站点的一页（`Base.astro`，共用导航页脚），但保留旧站排版气质。
@@ -202,7 +217,7 @@ src/
   assets/works/      作品集图
   layouts/           Base · Page · Post · Standalone
   components/        home（首页各区）· blog · ui
-  pages/             路由：/ · blog/ · works/ · engine · about · resume · cv · en/（英文版）
+  pages/             路由：/ · blog/ · works/ · engine · about · resume · cv · en/cv（英文简历）
   pages/og/          OG 图动态生成
   pages/[...legacy]  44 篇存量文章按原路径出页
   styles/global.css  设计 token；resume.css / cv.css 只作用于各自页面

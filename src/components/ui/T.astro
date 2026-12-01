@@ -1,0 +1,10 @@
+---
+// 原地双语的行内文本：两种语言都输出，由 global.css 的 .l-zh / .l-en 按 <html data-lang> 显隐。
+// 成段内容不用它，直接在块元素上加 class="l-zh" / class="l-en" lang="en"。
+interface Props {
+  zh: string;
+  en: string;
+}
+const { zh, en } = Astro.props;
+---
+<span class="l-zh">{zh}</span><span class="l-en" lang="en">{en}</span>

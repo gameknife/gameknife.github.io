@@ -21,20 +21,20 @@ export const site = {
   social: [
     { id: 'github',   label: 'GitHub',   href: 'https://github.com/gameknife',            note: '引擎源码与开源项目' },
     { id: 'x',        label: 'X',        href: 'https://x.com/GameKnife_',                note: '英文项目更新' },
-    { id: 'zhihu',    label: '知乎',     href: 'https://www.zhihu.com/people/yi-kai-ming',  note: '技术长文同步' },
-    { id: 'bilibili', label: 'B 站',     href: 'https://space.bilibili.com/17002466',      note: '引擎演示与录屏' },
+    { id: 'zhihu',    label: '知乎',     label_en: 'Zhihu',    href: 'https://www.zhihu.com/people/yi-kai-ming',  note: '技术长文同步' },
+    { id: 'bilibili', label: 'B 站',     label_en: 'Bilibili', href: 'https://space.bilibili.com/17002466',      note: '引擎演示与录屏' },
     { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaimingyi',   note: '职业履历' },
     { id: 'email',    label: 'Email',    href: 'mailto:kaimingyi@gmail.com',              note: '合作与咨询' },
     { id: 'rss',      label: 'RSS',      href: '/rss.xml',                                note: '全文订阅' },
   ],
 
   nav: [
-    { label: '首页',   href: '/' },
-    { label: '引擎',   href: '/engine/' },
-    { label: '博客',   href: '/blog/' },
-    { label: '作品',   href: '/works/' },
-    { label: '简历',   href: '/resume/' },
-    { label: '关于',   href: '/about/' },
+    { label: '首页', label_en: 'Home',   href: '/' },
+    { label: '引擎', label_en: 'Engine',   href: '/engine/' },
+    { label: '博客', label_en: 'Blog',   href: '/blog/' },
+    { label: '作品', label_en: 'Works',   href: '/works/' },
+    { label: '简历', label_en: 'Resume',   href: '/resume/' },
+    { label: '关于', label_en: 'About',   href: '/about/' },
   ],
 
   categories: {
@@ -64,3 +64,6 @@ export const site = {
 } as const;
 
 export type SocialLink = (typeof site.social)[number];
+
+/** 英文模式下的社交账号名：知乎 / B 站有英文名，其余原样。 */
+export const socialLabelEn = (s: SocialLink): string => ('label_en' in s ? s.label_en : s.label);

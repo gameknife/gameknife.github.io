@@ -1,6 +1,8 @@
 ---
 import { featuredPosts, isoDate, listedPosts, postUrl } from '../../lib/posts';
 import { site } from '../../data/site';
+import T from '../ui/T.astro';
+const categoryEn = { tech: 'Tech', life: 'Essays', art: 'Art' } as const;
 const posts = await featuredPosts(3);
 const total = (await listedPosts()).length;
 ---
@@ -8,11 +10,12 @@ const total = (await listedPosts()).length;
   <hr class="rule" />
   <div class="shell">
     <div class="head">
-      <p class="marker">写下来的</p>
-      <h2>笔记</h2>
+      <p class="marker"><T zh="写下来的" en="Written down" /></p>
+      <h2><T zh="笔记" en="Notes" /></h2>
+      <p class="say l-en" lang="en">The writing is in Chinese. These are three I would start with.</p>
     </div>
 
-    <ol class="list">
+    <ol class="list" lang="zh-CN">
       {posts.map((p) => (
         <li>
           <a href={postUrl(p)}>
@@ -22,14 +25,15 @@ const total = (await listedPosts()).length;
               {p.data.title}
             </span>
             <span class="x">{p.data.description}</span>
-            <span class="c">{site.categories[p.data.category].label}</span>
+            <span class="c"><T zh={site.categories[p.data.category].label} en={categoryEn[p.data.category]} /></span>
           </a>
         </li>
       ))}
     </ol>
 
     <p class="more">
-      <a class="quiet-link" href="/blog/">全部 {total} 篇 · 最早写于 2010 年</a>
+      <a class="quiet-link l-zh" href="/blog/">全部 {total} 篇 · 最早写于 2010 年</a>
+      <a class="quiet-link l-en" lang="en" href="/blog/">All {total} posts, in Chinese · going back to 2010</a>
     </p>
   </div>
 </section>
@@ -43,6 +47,8 @@ const total = (await listedPosts()).length;
     font-variation-settings: 'opsz' 144, 'SOFT' 50, 'WONK' 1;
     letter-spacing: -.03em;
   }
+
+  .say { margin: 1.1rem 0 0; font-size: .95rem; color: var(--muted); }
 
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { border-top: 1px solid var(--line-soft); }

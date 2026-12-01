@@ -74,6 +74,15 @@ if (brokenSections.length) {
   console.error(`✗ 旧栏目页未接住：${brokenSections.join(', ')}`);
   process.exit(1);
 }
+// 英文入口：独立英文页改成原地双语之后，/en/ 与 /en/about/ 靠 redirects 接住，/en/cv/ 仍是实页。
+// 都已经发出去过（X / LinkedIn），一样不能 404。
+const englishEntries = ['/en/', '/en/about/', '/en/cv/'];
+const brokenEnglish = englishEntries.filter((u) => !fs.existsSync(path.join(DIST, u, 'index.html')));
+if (brokenEnglish.length) {
+  console.error(`✗ 英文入口缺失：${brokenEnglish.join(', ')}`);
+  process.exit(1);
+}
+
 const brokenNew = critical.filter((u) => {
   const p = u.endsWith('.html') ? path.join(DIST, u) : path.join(DIST, u, 'index.html');
   return !fs.existsSync(p);

@@ -5,6 +5,8 @@ import keepwise from '../../assets/projects/keepwise.webp';
 import keeppace from '../../assets/projects/keeppace.webp';
 import keepdesk from '../../assets/projects/keepdesk.webp';
 
+import T from '../ui/T.astro';
+
 const shots = { keepwise, keeppace, keepdesk } as const;
 ---
 
@@ -12,32 +14,41 @@ const shots = { keepwise, keeppace, keepdesk } as const;
   <hr class="rule" />
 
   <div class="shell head">
-    <p class="marker">二 · 工具</p>
-    <h2>{keepSuite.name}</h2>
-    <p class="say">
+    <p class="marker"><T zh="二 · 工具" en="II · Tools" /></p>
+    <h2><T zh={keepSuite.name} en="Keep Suite" /></h2>
+    <p class="say l-zh">
       引擎之外，也给自己写了几个日常用的小工具：一个记账，一个看手环数据，
       一个放在桌面上看每天的项目进度和行情。都是本地应用，数据存在自己的设备上。
+    </p>
+    <p class="say l-en" lang="en">
+      Outside the engine I also wrote a few small tools for my own days: one for bookkeeping, one for fitness band data,
+      and one that sits on the desktop showing each day's project progress and market quotes. All of them are local apps;
+      the data stays on my own devices.
     </p>
   </div>
 
   <div class="shell row">
     {keepSuite.apps.map((a) => (
       <a class="plate" href={a.site} rel="noopener" target="_blank">
-        <Image src={shots[a.id]} alt={`${a.zh} ${a.en} 桌面端界面`} widths={[380, 760, 1140]} sizes="(max-width: 780px) 100vw, 380px" loading="lazy" />
+        <Image src={shots[a.id]} alt={`${a.zh} ${a.en} 桌面端界面`} data-alt-en={`${a.en} desktop interface`} widths={[380, 760, 1140]} sizes="(max-width: 780px) 100vw, 380px" loading="lazy" />
         <span class="wall-label">
-          <b>{a.zh} {a.en}</b>
-          <i>{a.role}</i>
-          <span>{a.scope}</span>
-          <span>{a.platforms}</span>
+          <b><span class="l-zh">{a.zh} </span>{a.en}</b>
+          <i><T zh={a.role} en={a.role_en} /></i>
+          <span><T zh={a.scope} en={a.scope_en} /></span>
+          <span><T zh={a.platforms} en={a.platforms_en} /></span>
         </span>
       </a>
     ))}
   </div>
 
   <div class="shell tail">
-    <p>
+    <p class="l-zh">
       三个共用一套 keep-suite-kit，界面规范、窗口壳和端到端加密的多端同步都在里面，
       技术栈是 Tauri 2 + React + Rust。下载和说明在各自的网站上。
+    </p>
+    <p class="l-en" lang="en">
+      All three share keep-suite-kit, which holds the UI conventions, the window shell and end-to-end encrypted sync
+      across devices. The stack is Tauri 2 + React + Rust. Downloads and docs are on each app's own site.
     </p>
     <p class="links">
       {keepSuite.apps.map((a) => (

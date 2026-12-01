@@ -20,6 +20,9 @@ export default defineConfig({
     '/art/': '/works/',
     '/tech/': '/blog/',
     '/life/': '/blog/',
+    // 英文版改成了原地双语切换。旧的独立英文页留成重定向，?lang=en 会让落地页直接显示英文并记住。
+    '/en/': '/?lang=en',
+    '/en/about/': '/about/?lang=en',
   },
   integrations: [
     mdx(),

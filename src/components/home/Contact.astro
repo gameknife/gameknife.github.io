@@ -1,17 +1,23 @@
 ---
-import { site } from '../../data/site';
+import { site, socialLabelEn } from '../../data/site';
+import T from '../ui/T.astro';
 const links = site.social.filter((s) => s.href.startsWith('http'));
 ---
 <section class="ct">
   <hr class="rule" />
   <div class="shell inner">
-    <p class="line">
+    <p class="line l-zh">
       技术长文也会发到<a href="https://www.zhihu.com/people/yi-kai-ming" rel="me noopener" target="_blank">知乎</a>，
       引擎源码在 <a href="https://github.com/gameknife" rel="me noopener" target="_blank">GitHub</a>。
       有事发邮件：<a href={`mailto:${site.email}`}>{site.email}</a>。
     </p>
-    <nav class="row" aria-label="社交账号">
-      {links.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label}</a>)}
+    <p class="line l-en" lang="en">
+      Engine source is on <a href="https://github.com/gameknife" rel="me noopener" target="_blank">GitHub</a>,
+      English project updates go to <a href="https://x.com/GameKnife_" rel="me noopener" target="_blank">X</a>.
+      For anything else, email <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <nav class="row" aria-label="社交账号" data-label-en="Social">
+      {links.map((s) => <a href={s.href} rel="me noopener" target="_blank">{'label_en' in s ? <T zh={s.label} en={socialLabelEn(s)} /> : s.label}</a>)}
       <a href="/rss.xml">RSS</a>
     </nav>
   </div>

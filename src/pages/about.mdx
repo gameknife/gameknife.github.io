@@ -1,10 +1,17 @@
 ---
 layout: ../layouts/Page.astro
 title: 关于
+title_en: About
 eyebrow: About
 description: 易恺铭 / gameKnife，图形与游戏引擎工程师，在成都。做游戏，写引擎、修性能，也画画。
 lede: 我是易恺铭，网上叫 gameKnife。写了十七年代码，做了十五年实时图形与游戏开发，大概还会继续写下去。
+lede_en: I am Kaiming Yi, gameKnife online. I have been writing code for seventeen years, fifteen of them in real-time graphics and games, and I expect to keep at it.
+bilingual: true
 ---
+
+{/* 原地双语：中英各一整块，按 <html data-lang> 显隐。改一边记得对一下另一边。 */}
+
+<div class="l-zh">
 
 ## 两条线
 
@@ -37,6 +44,44 @@ lede: 我是易恺铭，网上叫 gameKnife。写了十七年代码，做了十�
 </div>
 
 微信同 `kaimingyi`，加的时候麻烦说明来意。
+
+</div>
+
+<div class="l-en" lang="en">
+
+## Two threads
+
+My mother wanted me to learn piano; I wanted to be a painter. Neither happened, and I went off to write code.
+
+In high school I practiced drawing from a book of pencil landscapes, then moved on to oils and bought a tablet for CG. A still called Civilization got a CGTalk Editor's Choice in 2009. I started writing code halfway through my second year of university and have rarely picked up a brush since.
+
+These dozen-odd years of work have all been real-time graphics and games, and whenever I work with artists, that old grounding still comes in handy.
+
+## What I have done
+
+- Real-time rendering: Vulkan, path tracing, GPU-driven pipelines, upscaling and denoising
+- Engine architecture: ECS, reflection, scripting runtimes, cross-platform RHI
+- Performance: memory and fragment work on low- and mid-range devices, hard crash triage, CI and engineering throughput
+- Technical art: trained in drawing, and can talk shop with art teams
+
+## About this site
+
+It started as a Jekyll blog in 2015 and moved to Astro in 2026. Every old link still opens, including the badly written ones from ten years ago. I do not delete old posts; they are a record too.
+
+Most of the writing is in Chinese, and the technical posts are also syndicated to Zhihu. My full CV in English is at [/en/cv/](/en/cv/).
+
+## Get in touch
+
+<div class="cards">
+  <a class="c" href="mailto:kaimingyi@gmail.com"><b>Email</b><span>Collaboration, consulting, hiring</span></a>
+  <a class="c" href="https://github.com/gameknife" target="_blank" rel="me noopener"><b>GitHub</b><span>Engine source and open-source projects</span></a>
+  <a class="c" href="https://x.com/GameKnife_" target="_blank" rel="me noopener"><b>X</b><span>Project updates in English</span></a>
+  <a class="c" href="https://www.linkedin.com/in/kaimingyi" target="_blank" rel="me noopener"><b>LinkedIn</b><span>Work history</span></a>
+</div>
+
+I am also on WeChat as `kaimingyi`; please say who you are when you add me.
+
+</div>
 
 <style>{`
   .cards { display: grid; margin: 1.8rem 0 !important; }

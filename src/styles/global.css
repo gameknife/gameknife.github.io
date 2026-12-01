@@ -250,6 +250,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
 /* ── 正文排版 ───────────────────────────────────────────────────────────── */
 .prose { max-width: var(--measure); }
 .prose > * + * { margin-top: 1.2em; }
+/* 双语页把正文整块包在 .l-zh / .l-en 里，节奏规则要穿过这一层 */
+.prose > :where(.l-zh, .l-en) > * + * { margin-top: 1.2em; }
 .prose h2 { font-size: 1.55rem; margin-top: 2.8em; }
 .prose h3 { font-size: 1.18rem; margin-top: 2.2em; }
 .prose h4 { font-size: 1rem; margin-top: 1.9em; }
@@ -380,6 +382,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 3rem 0; }
   padding: .6rem 1rem; z-index: 100; font-weight: 600;
 }
 .skip-link:focus { left: 0; }
+
+/* ── 原地双语 ─────────────────────────────────────────────────────────────
+   两种语言都在构建时写进同一份 HTML，<html data-lang="en"> 由 Base.astro 的首绘前脚本设定。
+   没有 JS 时显示中文。!important 是为了压过组件里给同一元素设的 display: flex / grid。 */
+:root:not([data-lang='en']) .l-en,
+:root[data-lang='en'] .l-zh { display: none !important; }
 
 /* ── 标签胶囊组件（50% 透明度边框着色） ────────────────────────────────────────── */
 .tag-chip {

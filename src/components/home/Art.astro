@@ -5,11 +5,12 @@ import oilpaint1 from '../../assets/works/oilpaint1.webp';
 import oilpaint2 from '../../assets/works/oilpaint2.webp';
 import pencilpaint2 from '../../assets/works/pencilpaint2.webp';
 import Sprig from '../ui/Sprig.astro';
+import T from '../ui/T.astro';
 
 const plates = [
-  { img: oilpaint1, title: '油画', year: '2007', medium: '布面油画' },
-  { img: pencilpaint2, title: '素描', year: '2006', medium: '铅笔写生' },
-  { img: oilpaint2, title: '油画', year: '2007', medium: '布面油画' },
+  { img: oilpaint1, title: '油画', title_en: 'Oil painting', year: '2007', medium: '布面油画', medium_en: 'Oil on canvas' },
+  { img: pencilpaint2, title: '素描', title_en: 'Drawing', year: '2006', medium: '铅笔写生', medium_en: 'Pencil, from life' },
+  { img: oilpaint2, title: '油画', title_en: 'Oil painting', year: '2007', medium: '布面油画', medium_en: 'Oil on canvas' },
 ];
 ---
 
@@ -23,40 +24,49 @@ const plates = [
   />
 
   <div class="shell head">
-    <p class="marker">三 · 绘画</p>
-    <h2>画画比写代码早</h2>
-    <p class="say">
+    <p class="marker"><T zh="三 · 绘画" en="III · Painting" /></p>
+    <h2><T zh="画画比写代码早" en="Painting came before code" /></h2>
+    <p class="say l-zh">
       我妈想让我学钢琴，我自己想当画家。两件都没成，最后去写了代码。
+    </p>
+    <p class="say l-en" lang="en">
+      My mother wanted me to learn piano; I wanted to be a painter. Neither happened, and I ended up writing code.
     </p>
   </div>
 
   <figure class="plate hero shell">
-    <Image src={stills1} alt="CG 静帧作品《文明》" widths={[900, 1800]} sizes="(max-width: 900px) 100vw, 900px" loading="lazy" />
+    <Image src={stills1} alt="CG 静帧作品《文明》" data-alt-en="Civilization, a CG still" widths={[900, 1800]} sizes="(max-width: 900px) 100vw, 900px" loading="lazy" />
     <figcaption class="wall-label">
-      <b>文明</b>
+      <b><T zh="文明" en="Civilization" /></b>
       <i>2009</i>
-      <span>CG 静帧 · CGTalk Editor's Choice</span>
+      <span><T zh="CG 静帧 · CGTalk Editor's Choice" en="CG still · CGTalk Editor's Choice" /></span>
     </figcaption>
   </figure>
 
   <div class="shell row">
     {plates.map((p) => (
       <figure class="plate">
-        <Image src={p.img} alt={`${p.title}，${p.year}`} widths={[380, 760]} sizes="(max-width: 780px) 45vw, 350px" loading="lazy" />
+        <Image src={p.img} alt={`${p.title}，${p.year}`} data-alt-en={`${p.title_en}, ${p.year}`} widths={[380, 760]} sizes="(max-width: 780px) 45vw, 350px" loading="lazy" />
         <figcaption class="wall-label">
-          <b>{p.title}</b><i>{p.year}</i><span>{p.medium}</span>
+          <b><T zh={p.title} en={p.title_en} /></b><i>{p.year}</i><span><T zh={p.medium} en={p.medium_en} /></span>
         </figcaption>
       </figure>
     ))}
   </div>
 
   <div class="shell tail">
-    <p>
+    <p class="l-zh">
       这些是高中和大学时候画的。2012 年把它们翻出来放上博客时，我写的是大二后半期走上了 coding 的不归路，
       好像再没握过笔。现在也差不多。
       不过做图形这些年，和美术对效果、自己调光调色的时候，那点底子一直用得上。
     </p>
-    <a class="quiet-link" href="/works/">全部作品</a>
+    <p class="l-en" lang="en">
+      I painted these in high school and university. When I dug them out for the blog in 2012, I wrote that halfway
+      through my second year of college I had gone down the road of coding for good and had hardly held a brush since.
+      That is still roughly true. But in all these years of graphics work, reviewing looks with artists or tuning
+      lighting and color myself, that early grounding has kept paying off.
+    </p>
+    <a class="quiet-link" href="/works/"><T zh="全部作品" en="All works" /></a>
   </div>
 </section>
 

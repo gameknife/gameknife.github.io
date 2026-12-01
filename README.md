@@ -41,7 +41,7 @@ src/
   assets/           blog（正文配图）· projects（简历与首页引擎区）· works（作品集）
   components/       home · blog · ui
   layouts/          Base · Page · Post · Standalone（/cv/ 专用）
-  pages/            路由，含 en/ 英文版与 og/ 分享图
+  pages/            路由，含 og/ 分享图；英文是原地切换，见 AGENTS.md「中英双语」
   styles/global.css 设计 token
 scripts/
   subset-fonts.mjs  中文标题字体子集化，dev / build 前自动跑

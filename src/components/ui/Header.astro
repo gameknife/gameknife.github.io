@@ -1,6 +1,7 @@
 ---
 import { site } from '../../data/site';
 import ThemeToggle from './ThemeToggle.astro';
+import T from './T.astro';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -9,18 +10,25 @@ const nav = site.nav.filter((n) => n.href !== '/');
 
 <header class="hdr">
   <div class="shell inner">
-    <a href="/" class="brand">易恺铭</a>
+    <a href="/" class="brand"><T zh="易恺铭" en="Kaiming Yi" /></a>
 
-    <nav class="nav" aria-label="主导航">
+    <nav class="nav" aria-label="主导航" data-label-en="Main">
       {nav.map((n) => (
         <a href={n.href} class:list={['item', { on: isActive(n.href) }]} aria-current={isActive(n.href) ? 'page' : undefined}>
-          {n.label}
+          <T zh={n.label} en={n.label_en} />
         </a>
       ))}
     </nav>
 
     <div class="right">
-      <a class="en" href="/en/" hreflang="en">EN</a>
+      <button
+        type="button"
+        class="lang"
+        onclick="window.__toggleLang()"
+        aria-label="Switch to English"
+        data-label-en="切换到中文"
+        title="Switch to English"
+      ><span class="l-zh" lang="en">EN</span><span class="l-en" lang="zh-CN">中</span></button>
       <ThemeToggle />
     </div>
   </div>
@@ -67,15 +75,22 @@ const nav = site.nav.filter((n) => n.href !== '/');
   .item.on { color: var(--ink); border-bottom-color: var(--accent-dim); }
 
   .right { display: flex; align-items: center; gap: .8rem; flex: none; }
-  .en {
+  /* 原地切换中英。按钮和主题开关同一个分量：退在角落，悬停才亮 */
+  .lang {
+    min-width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     font-family: var(--font-mono);
     font-size: .68rem;
     letter-spacing: .12em;
     color: var(--faint);
-    text-decoration: none;
     transition: color .2s;
   }
-  .en:hover { color: var(--ink); }
+  .lang:hover { color: var(--ink); }
+  .lang [lang='zh-CN'] { letter-spacing: 0; font-size: .74rem; }
 
   @media (max-width: 780px) {
     .inner { height: auto; flex-wrap: wrap; padding-block: .85rem; gap: .5rem 1.2rem; }
