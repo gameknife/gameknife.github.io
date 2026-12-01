@@ -15,8 +15,8 @@ const shots = { keepwise, keeppace, keepdesk } as const;
     <p class="marker">二 · 工具</p>
     <h2>{keepSuite.name}</h2>
     <p class="say">
-      引擎之外，我也给自己的日子写了几个小工具：记账、记身体、开机看一眼今天。
-      三个都是本地应用，数据只存在自己的设备上。
+      引擎之外，也给自己写了几个日常用的小工具：一个记账，一个看手环数据，
+      一个放在桌面上看每天的项目进度和行情。都是本地应用，数据存在自己的设备上。
     </p>
   </div>
 
@@ -36,8 +36,8 @@ const shots = { keepwise, keeppace, keepdesk } as const;
 
   <div class="shell tail">
     <p>
-      三个应用共用一套 keep-suite-kit：视觉规范、窗口壳层和端到端加密的多端同步，
-      技术栈是 Tauri 2 + React + Rust。每个都有自己的网站，下载和说明在那边。
+      三个共用一套 keep-suite-kit，界面规范、窗口壳和端到端加密的多端同步都在里面，
+      技术栈是 Tauri 2 + React + Rust。下载和说明在各自的网站上。
     </p>
     <p class="links">
       {keepSuite.apps.map((a) => (
