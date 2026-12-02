@@ -1,0 +1,39 @@
+---
+// 正文里的一张图：图放大，下面一张展签（.wall-label）。
+// title 是展签粗体那一格，kind 是灰的那一格，note 是说明。
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  title?: string;
+  kind?: string;
+  note?: string;
+  /** 图在页面上的最大显示宽度，用来挑 srcset */
+  width?: number;
+  /** 动图：原样输出源文件，不走 sharp（sharp 重编码动图会变大，见 AGENTS.md） */
+  animated?: boolean;
+  class?: string;
+}
+
+const { src, alt, title, kind, note, width = 1080, animated = false, class: cls } = Astro.props;
+const widths = [Math.round(width * 0.6), width, Math.min(src.width, width * 2)]
+  .filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+---
+<figure class:list={['plate', cls]}>
+  {animated
+    ? <img src={src.src} width={src.width} height={src.height} alt={alt} loading="lazy" decoding="async" />
+    : <Image src={src} alt={alt} widths={widths} sizes={`(max-width: ${width}px) 100vw, ${width}px`} loading="lazy" />}
+  {(title || kind || note) && (
+    <figcaption class="wall-label">
+      {title && <b>{title}</b>}
+      {kind && <i>{kind}</i>}
+      {note && <span>{note}</span>}
+    </figcaption>
+  )}
+</figure>
+<style>
+  figure { margin: 0; }
+  figure :global(img) { width: 100%; height: auto; border-radius: 2px; margin: 0; }
+</style>

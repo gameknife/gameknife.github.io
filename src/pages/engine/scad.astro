@@ -1,0 +1,391 @@
+---
+// /engine/scad/ —— gkNextEngine 的 OpenSCAD 工作流：建模、地形与 PCG、关卡与玩法、角色与动作、过程纹理、边玩边改，
+// 以及 NextDayz / Brotato3D / NextAstrobot 三个游戏里的用法。
+// 数字取自 gkNextEngine 仓库（assets/scad/lib/catalog.json 等），2026-12 快照；改数字前先回仓库核。
+import Base from '../../layouts/Base.astro';
+import { Code } from 'astro:components';
+import Plate from '../../components/ui/Plate.astro';
+import { engine } from '../../data/engine';
+
+import kitbrowser from '../../assets/blog/kitbrowser.webp';
+import charAnim from '../../assets/blog/char_anim.webp';
+import skyGarden from '../../assets/blog/img-astro-sky-garden.webp';
+import worldTravel from '../../assets/blog/nextworldtravel.webp';
+import texturePrints from '../../assets/scad/scad-texture-prints.webp';
+import camoLineup from '../../assets/scad/scad-camo-lineup.webp';
+import terrainEditor from '../../assets/scad/scad-terrain-editor.webp';
+import loket from '../../assets/scad/scad-loket-courtyard.webp';
+import talek from '../../assets/scad/scad-talek-bridge.webp';
+import infected from '../../assets/scad/scad-infected-fps.webp';
+import brotatoLineup from '../../assets/scad/scad-brotato-lineup.webp';
+import brotatoHorde from '../../assets/scad/scad-brotato-horde.webp';
+
+const title = '所写即所得';
+const description =
+  '在 gkNextEngine 里，关卡、建筑、角色、动作和表面纹理都可以是一份 OpenSCAD 文本。这一页分节讲它能做什么，以及在 NextDayz、Brotato3D 和 NextAstrobot 里的用法。';
+
+const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
+const repo = engine.repo;
+const doc = (name: string) => `${repo}/blob/main/docs/AGENT_GUIDE/${name}.md`;
+
+const metrics = [
+  { value: '26', unit: 'KITS', label: '零件库', note: '1,530 个模块' },
+  { value: '30', unit: 'PRINTS', label: '过程纹理', note: '全部用 SCAD 写成' },
+  { value: '400', unit: 'FILES', label: '.scad 文件', note: '约 13 万行' },
+  { value: '1–2', unit: 'SEC', label: '保存到可玩', note: '运行中原地重建' },
+];
+
+// 目录：每一节一句话
+const sections = [
+  { id: 'modeling', name: '建模', line: '有契约的零件库，盲拼不错位' },
+  { id: 'pcg', name: '地形与 PCG', line: '一个数组的地形，一组分布算子' },
+  { id: 'gameplay', name: '关卡与玩法', line: '模块名就是玩法，参数就是配置' },
+  { id: 'character', name: '角色与动作', line: '骨骼是 module，动作是数组' },
+  { id: 'texture', name: '过程纹理', line: '印花也是 SCAD 写的节点图' },
+  { id: 'loop', name: '边玩边改', line: '保存即重建，人和 AI 改同一份文件' },
+];
+
+const code = {
+  terrain: `TERR = ["gkterr1", [1000, 1000], [176, 176], 7, [0, 2.6, 0.5], undef, "temperate", [
+    ["mountain", [-260, 380], 190, 52, 0.6],
+    ["river",    [[-60, 470], [-110, 160], [20, -160], [30, -500]], 12, 2.4],
+    ["road",     [[-500, -140], [-390, -110], [500, -115]], 8],
+    ["pad",      [-300, -174], [46, 32], 0]
+]];
+gk_terrain(TERR);
+
+// 六个摊位围着水井排一圈，$seed 让每个长得不一样
+lay_ring(6, 9, seed = 3) oc_bldg_stall(seed = $seed);`,
+
+  gameplay: `// 出生点、刷新点：运行时隐藏，只留类型和坐标
+ter_place(TERR, -320, -165) nd_spawn_player_safe();
+ter_place(TERR,  -30, -177) nd_spawn_loot_medical();
+
+// 一台风扇：speed / power / range 几何不用，游戏用
+ab_prop_fan(s = 1.2, speed = 540, power = 6, range = 15);`,
+
+  rig: `module bone_torso() {
+    color(ROLECOLOR) cube(...);             // 体内几何 = 绑定这根骨骼
+    translate([0, 0, 0.54]) bone_head();    // 外层 translate = 子骨骼关节
+}
+bone_root();                                // 顶层恰好一个根骨骼
+
+anim_walk = [                               // 动作 = 顶层 anim_<name> 数组
+    ["bone_leg_l", "rot", [[0, [35, 0, 0]], [0.4, [-35, 0, 0]], [0.8, [35, 0, 0]]]],
+];`,
+
+  texture: `// 30% 覆盖的锈斑：锈粗糙、凸起，其余是较光滑的钢
+rusty = tx_top(tx_fbm(5, octaves = 4, seed = 1), 0.3);
+gk_material([1, 1, 1], roughness = 0.8, metalness = 0.9)
+    gk_texture(tx_surface(tx_select(rusty, tx_palette(1, [0.22, 0.08, 0.03]),
+                                           tx_palette(0, [0.5, 0.5, 0.5])),
+                          height = rusty, metal = tx_select(rusty, 0, 1)))
+        cube([1, 0.02, 1]);`,
+};
+---
+<Base title={`${title}：gkNextEngine 的 OpenSCAD 工作流`} description={description}>
+  <article class="scad shell">
+    <header class="head">
+      <div class="marker">gkNextEngine · OpenSCAD</div>
+      <h1>{title}</h1>
+      <p class="lede">
+        在 gkNextEngine 里，关卡、建筑、角色、动作和表面纹理都可以是一份 <code>.scad</code> 文本。
+        写下的就是能玩的。
+      </p>
+    </header>
+
+    <div class="prose doc">
+      <p>
+        AI 生成关卡，第一次往往不难看，难的是第二轮：策划要挪桥，美术要换造型，agent 还得接着改。
+        所以我交付的是源码，不是结果。关卡是一份文本，AI、策划和编辑器改的都是它，每次改动都是一个能读、能回退的 diff。
+      </p>
+      <p>
+        语言选的是 OpenSCAD：3D 打印圈用了十几年的代码建模语言。纯文本、天生参数化、主流模型都认识它。
+        引擎里是自己写的求值器，CSG 交给 Manifold，实现的是 OpenSCAD 子集加一组 <code>gk_</code> 扩展。
+      </p>
+    </div>
+
+    <dl class="metrics">
+      {metrics.map((m) => (
+        <div>
+          <dt class="tabular">{m.value}<em>{m.unit}</em></dt>
+          <dd>{m.label}</dd>
+          <dd class="n">{m.note}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <nav class="toc" aria-label="能做什么">
+      {sections.map((s, i) => (
+        <a href={`#${s.id}`}>
+          <span class="no tabular">{String(i + 1).padStart(2, '0')}</span>
+          <b>{s.name}</b>
+          <span class="ln">{s.line}</span>
+        </a>
+      ))}
+    </nav>
+
+    <!-- 01 建模 -->
+    <div class="prose doc">
+      <p class="sec-no">01</p>
+      <h2 id="modeling">建模：有契约的零件库</h2>
+      <p>
+        可复用的零件按题材组成 kit：冷战废土、波希米亚小镇、东非稀树草原、北海道、机场、办公室、玩具色平台跳跃……
+        零件能盲拼，靠的是一套放置契约：
+      </p>
+      <ul>
+        <li>底面在 z = 0，正面朝 −y，1 单位 = 1 米。</li>
+        <li>模块名第二段是类别：<code>cw_bldg_barn</code> 是建筑，<code>cw_wpn_ak</code> 是武器。</li>
+        <li><code>gnb scad catalog</code> 求值全库，记下每个模块的占地、高度和三角形数，空几何、飞出去的零件由机器发现。</li>
+        <li>圆角盒、扫掠管、法线控制原语，以及带粗糙度、金属度、次表面、绒光的材质。</li>
+      </ul>
+    </div>
+    <Plate src={kitbrowser} animated alt="ScadLibrary 的零件浏览器，按 kit 和类别列出全部模块并预览" title="ScadLibrary" kind="零件浏览器" note="直接读 catalog 的求值结果" class="mid" />
+
+    <!-- 02 地形与 PCG -->
+    <div class="prose doc">
+      <p class="sec-no">02</p>
+      <h2 id="pcg">地形与 PCG：一个数组，一组算子</h2>
+      <p>
+        地形是一个数组：山、脊、湖、河、路、地基按书写顺序作用。散布交给算子，结构不交给随机。
+      </p>
+      <Code code={code.terrain} lang="scad" themes={themes} wrap />
+      <ul>
+        <li>地形只三角化一次，渲染、碰撞、寻路共用同一份，“看着能走、实际是悬崖”不会出现。</li>
+        <li>网格、环阵、散布、沿路、贴地算子只管放置；种子不变，每次重建都一样。</li>
+        <li><code>gnb geo</code> 读 SRTM 高程和 OpenStreetMap，生成真实地点的地形骨架，换地点只改经纬度。</li>
+      </ul>
+    </div>
+    <Plate src={terrainEditor} alt="ScadLibrary 的过程编辑页：地形 feature 画在地形表面上，右侧是参数" title="ScadLibrary" kind="过程编辑页" note="拖手柄改地形和算子参数，保存只重写改动的语句" class="mid" />
+
+    <!-- 03 关卡与玩法 -->
+    <div class="prose doc">
+      <p class="sec-no">03</p>
+      <h2 id="gameplay">关卡与玩法：模块名就是玩法</h2>
+      <p>
+        加载器按 module 调用给场景节点命名，游戏按名字认东西。关卡设计数据和渲染资产是同一份文件，没有第二张配置表。
+      </p>
+      <Code code={code.gameplay} lang="scad" themes={themes} wrap />
+      <ul>
+        <li>出生点、物资点、刷新点都写在 <code>.scad</code> 里，运行时代码没有一个硬编码坐标。</li>
+        <li>叫 <code>cw_wpn_ak</code> 的节点就是一把能捡的 AK，加一把枪不用注册、配表。</li>
+        <li>机关的具名参数写进节点 metadata，游戏直接读；调风力就是改一个数字。</li>
+      </ul>
+    </div>
+
+    <!-- 04 角色与动作 -->
+    <div class="prose doc">
+      <p class="sec-no">04</p>
+      <h2 id="character">角色与动作：骨骼是 module，动作是数组</h2>
+      <p>
+        ScadRig 是刚体骨骼角色：<code>bone_</code> 开头的 module 是骨骼，调用点外层的变换就是关节，动作是顶层的关键帧数组。
+        原版 OpenSCAD 打开就能看到绑定姿态。
+      </p>
+      <Code code={code.rig} lang="scad" themes={themes} wrap />
+      <ul>
+        <li>部件库按槽位组装角色，装备和武器挂在骨骼插槽上。</li>
+        <li><code>rig_humanoid</code> 从步频、步幅、重心等参数生成步态，两骨 IK 把脚钉在地上。</li>
+        <li>运行时是分层动画器：步态混合、持枪上半身、后坐力叠加、双臂 IK。</li>
+      </ul>
+    </div>
+    <Plate src={charAnim} animated alt="角色工作室的动作页：拖时间轴、改某根骨骼的关键帧，预览即时更新" title="角色工作室" kind="动作编辑" note="改关键帧即时预览，保存写回 .scad" class="mid" />
+
+    <!-- 05 过程纹理 -->
+    <div class="prose doc">
+      <p class="sec-no">05</p>
+      <h2 id="texture">过程纹理：印花也是 SCAD</h2>
+      <p>
+        <code>gk_texture</code> 在加载时烘出反照率、法线、粗糙度 / 金属度三张贴图，按物体坐标投影。
+        迷彩、织物、砖瓦、抹灰、锈蚀、木纹共 30 种印花，全部用 SCAD 节点图写成，C++ 只负责求值；加一种印花不改引擎。
+      </p>
+      <Code code={code.texture} lang="scad" themes={themes} wrap />
+    </div>
+    <Plate src={texturePrints} alt="全部过程纹理印花的样板墙：迷彩、织物、地表、建筑、旧金属与木纹" title="gk_texture_patterns.scad" kind="印花样板" note="每块面板一种印花" class="mid" />
+
+    <!-- 06 边玩边改 -->
+    <div class="prose doc">
+      <p class="sec-no">06</p>
+      <h2 id="loop">边玩边改：保存即重建</h2>
+      <ul>
+        <li>ScadPlay：游戏盯着关卡文件，保存后一两秒原地重建，玩家和机关状态保留；写错时保留上一版，报错带行号。</li>
+        <li>agent 读游戏写出的 <code>context.json</code>：玩家位置、朝向、视线落点，坐标就是 SCAD 空间，“在我前面加座桥”无需换算。</li>
+        <li>ScadLibrary 里拖 Gizmo，只重写那一条语句的数字，注释和格式原样，agent 重读就知道人改了什么。</li>
+        <li>NextWorldTravel：一句话，二十秒左右生成一个城市小景观，全部是 <code>.scad</code> 文本。</li>
+      </ul>
+      <p>
+        同一个求值器也移植进了 Unreal Engine，做成运行时插件；Unreal Fest Shanghai 2026 的分享「所写即所得」讲的就是那一版。
+      </p>
+    </div>
+    <Plate src={worldTravel} animated alt="NextWorldTravel：一句话生成一个纯代码描述的城市小景观" title="NextWorldTravel" kind="一句话生成" note="景观里只有 .scad 文本" class="mid" />
+
+    <!-- 三个游戏 -->
+    <div class="prose doc">
+      <h2 id="games">三个游戏</h2>
+      <p>上面的能力是这三个游戏逼出来的，品类几乎没有交集。</p>
+
+      <h3 id="nextdayz">NextDayz：真实地点的一平方公里</h3>
+      <p>
+        DayZ 式生存撤离。每张图是真实地点的 1 km²：SRTM 和 OSM 给骨架，地域专属 kit 和当地聚落形态决定长相。
+        洛克特（捷克）15 个据点、108 栋建筑；塔勒克（肯尼亚）是第一张稀树草原地图。
+        幸存者 20 根骨骼、40 多段动作，衣服的迷彩是印花。
+      </p>
+    </div>
+    <div class="pair">
+      <Plate src={loket} alt="洛克特城堡庭院：抹灰立面的剥落、砖缝和石板地面都来自过程纹理" title="洛克特" kind="城堡庭院" width={720} />
+      <Plate src={talek} alt="塔勒克的过河桥，两岸是稀树草原的树和河岸带" title="塔勒克" kind="过河桥" width={720} />
+    </div>
+    <div class="pair">
+      <Plate src={camoLineup} alt="四套迷彩服的幸存者：数码、西瓜皮、沙漠巧克力片、雨点纹" title="服装" kind="迷彩印花" width={720} />
+      <Plate src={infected} alt="第一人称持 AK 面对感染者" title="感染者" kind="第一人称" width={720} />
+    </div>
+
+    <div class="prose doc">
+      <h3 id="brotato3d">Brotato3D：俯视角割草生存</h3>
+      <p>
+        三个竞技场用 <code>kit_deadly</code> 搭街区、再撒一层废土杂物。游戏按节点名认出障碍，僵尸绕着建筑走。
+        九种僵尸共用一套骨架，外形来自同一个 <code>bz_spec(variant)</code>。
+      </p>
+    </div>
+    <div class="pair">
+      <Plate src={brotatoLineup} alt="城镇竞技场里的主角和一排不同变体的僵尸" title="Brotato3D" kind="城镇竞技场" width={720} />
+      <Plate src={brotatoHorde} alt="一波僵尸被清空后满地的残骸与掉落物" title="Brotato3D" kind="一波之后" width={720} />
+    </div>
+
+    <div class="prose doc">
+      <h3 id="nextastrobot">NextAstrobot：会动的零件</h3>
+      <p>
+        玩具色的 3D 平台跳跃，14 小时做到能通关。零件除了说明摆在哪，还说明怎么动：
+        21 种机关按模块名运行，三关都是 <code>.scad</code>。第三关是一次纯资产提交，C++ 一行没动。
+      </p>
+    </div>
+    <Plate src={skyGarden} animated alt="星尘花园的终点岛：岩浆池上自转的滚筒、终点门与风车" title="NextAstrobot" kind="星尘花园" note="除了 HUD，没有一样东西来自 DCC 工具" class="mid" />
+
+    <!-- 边界 -->
+    <div class="prose doc">
+      <h2 id="limits">边界</h2>
+      <ul>
+        <li>擅长建筑、道具、机械、方块风角色；写实人脸和自然形态不是它的事。</li>
+        <li>用了地形等 <code>gk_</code> 扩展后，场景不再是合法 OpenSCAD；零件和角色仍是。</li>
+        <li>好不好玩、手感差半米，AI 判断不了，要人来玩。</li>
+        <li>新的机关类型仍要写 C++ 或 C#；求值器和零件库要自己维护。</li>
+      </ul>
+
+      <h2 id="more">再往下读</h2>
+      <p>
+        长文：<a href="/blog/2026-08-15-scad-kit-terrain/">零件库与地形</a>、
+        <a href="/blog/2026-08-22-scad-procedural-rig/">布局与角色动画</a>、
+        <a href="/blog/2026-09-03-scad-astrobot-interlude/">NextAstrobot 番外</a>。
+        文档：<a href={doc('SCADLoader')} target="_blank" rel="noopener">SCADLoader</a>、
+        <a href={doc('ScadTerrain')} target="_blank" rel="noopener">ScadTerrain</a>、
+        <a href={doc('ScadRig')} target="_blank" rel="noopener">ScadRig</a>、
+        <a href={doc('ScadPlay')} target="_blank" rel="noopener">ScadPlay</a>。
+      </p>
+      <div class="acts">
+        <a class="btn btn-primary" href={`${repo}/tree/main/assets/scad`} target="_blank" rel="noopener">assets/scad 源码</a>
+        <a class="btn" href={`${repo}/tree/main/src/Modules/ScadLoader`} target="_blank" rel="noopener">ScadLoader 模块</a>
+        <a class="btn" href="/engine/">回到 gkNextEngine</a>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .scad { padding-block: 3.5rem 2rem; }
+  .scad { --doc-col: 720px; --mid: 1000px; }
+
+  .head { max-width: var(--doc-col); margin: 0 auto 2.4rem; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin-top: .5rem; }
+  .lede { margin: 1rem 0 0; color: var(--ink-2); font-size: 1.05rem; line-height: 1.75; max-width: 46ch; }
+  .lede code { font-family: var(--font-code); font-size: .9em; }
+
+  /* 文字一栏居中；图可以比文字宽（.mid）或两张并排（.pair） */
+  .doc { max-width: var(--doc-col); margin-inline: auto; }
+  .doc + .doc { margin-top: 1.2em; }
+  .doc > :first-child { margin-top: 0; }
+  .doc h2 { margin-top: .3em; }
+  .doc h2#games, .doc h2#limits, .doc h2#more { margin-top: 2.6em; }
+  .doc :global(pre) { margin-top: 1.2em; }
+  /* Tailwind preflight 把列表符号清掉了；补一道短横，和目录的细线语言一致 */
+  .doc ul { list-style: none; padding-left: 0; }
+  .doc ul > li { position: relative; padding-left: 1.1rem; }
+  .doc ul > li::before {
+    content: '';
+    position: absolute; left: 0; top: .9em;
+    width: 5px; height: 1px; background: var(--muted);
+  }
+
+  /* 节号：小号等宽，压在 h2 上方 */
+  .sec-no {
+    margin: 4rem 0 0 !important;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    letter-spacing: .14em;
+    color: var(--accent) !important;
+  }
+
+  :global(.plate.mid) { max-width: var(--mid); margin: 2.2rem auto; }
+  .pair {
+    max-width: var(--mid);
+    margin: 2.2rem auto;
+    display: grid;
+    gap: 1.6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+
+  /* 指标：和 /engine/ 的 Metrics 同一套写法 */
+  .metrics {
+    max-width: var(--doc-col);
+    margin: 2.4rem auto;
+    display: grid;
+    gap: 1.6rem 2rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .metrics div { display: flex; flex-direction: column; gap: .1rem; }
+  .metrics dt {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40, 'WONK' 1;
+    letter-spacing: -.04em;
+    line-height: 1;
+    color: var(--ink);
+    display: flex; align-items: baseline; gap: .3rem;
+  }
+  .metrics dt em {
+    font-family: var(--font-mono); font-style: normal;
+    font-size: .3em; letter-spacing: .1em; color: var(--muted);
+  }
+  .metrics dd { margin: .45rem 0 0; font-size: .85rem; color: var(--ink-2); }
+  .metrics dd.n {
+    font-family: var(--font-mono); font-size: .67rem;
+    letter-spacing: .04em; color: var(--muted); margin-top: .15rem;
+  }
+  @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* 目录：六节，细线分栏，不做卡片 */
+  .toc {
+    max-width: var(--mid);
+    margin: 2.4rem auto 1rem;
+    display: grid;
+    gap: 0 2.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .toc a {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    gap: .1rem .4rem;
+    padding: .85rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+  }
+  .toc .no { grid-row: span 2; font-family: var(--font-mono); font-size: .72rem; color: var(--accent); padding-top: .2rem; }
+  .toc b { font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--ink); }
+  .toc .ln { font-size: .82rem; color: var(--muted); }
+  .toc a:hover b { color: var(--accent); }
+
+  .acts { display: flex; gap: 1.8rem; flex-wrap: wrap; margin-top: 1.8rem !important; }
+</style>
