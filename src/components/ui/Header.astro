@@ -4,8 +4,10 @@ import ThemeToggle from './ThemeToggle.astro';
 import T from './T.astro';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const nav = site.nav.filter((n) => n.href !== '/');
+type NavItem = (typeof nav)[number];
+const isActive = (n: NavItem) =>
+  [n.href, ...('also' in n ? n.also : [])].some((h) => path.startsWith(h));
 ---
 
 <header class="hdr">
@@ -14,7 +16,7 @@ const nav = site.nav.filter((n) => n.href !== '/');
 
     <nav class="nav" aria-label="主导航" data-label-en="Main">
       {nav.map((n) => (
-        <a href={n.href} class:list={['item', { on: isActive(n.href) }]} aria-current={isActive(n.href) ? 'page' : undefined}>
+        <a href={n.href} class:list={['item', { on: isActive(n) }]} aria-current={isActive(n) ? 'page' : undefined}>
           <T zh={n.label} en={n.label_en} />
         </a>
       ))}

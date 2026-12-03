@@ -106,4 +106,36 @@ export const engine = {
     { when: '2025.6', what: 'entt ECS 与反射系统重构，gkNextEditor 编辑器可用' },
     { when: '2025.10', what: '3DGS 共渲染、SHARC 辐射缓存、AI Native 工具链闭环' },
   ],
+
+  // 用 gkNextEngine 做的游戏。/projects/ 的「游戏」一栏从这里取，新游戏往后加一条。
+  // 口径取自 /engine/scad/ 的「三个游戏」一节。封面图在 src/pages/projects.astro 里按 id 对应。
+  games: [
+    {
+      id: 'nextdayz',
+      name: 'NextDayz',
+      genre: '生存撤离',
+      genre_en: 'Survival extraction',
+      line: '每张图是真实地点的 1 km²，SRTM 和 OSM 给骨架',
+      line_en: 'Each map is one real square kilometre, built on SRTM and OSM data',
+      href: '/engine/scad/#nextdayz',
+    },
+    {
+      id: 'brotato3d',
+      name: 'Brotato3D',
+      genre: '俯视角割草生存',
+      genre_en: 'Top-down horde survival',
+      line: '三个竞技场，九种僵尸共用一套骨架',
+      line_en: 'Three arenas, nine zombie types on one shared skeleton',
+      href: '/engine/scad/#brotato3d',
+    },
+    {
+      id: 'nextastrobot',
+      name: 'NextAstrobot',
+      genre: '3D 平台跳跃',
+      genre_en: '3D platformer',
+      line: '21 种机关按模块名运行，三关都是 .scad',
+      line_en: '21 kinds of moving parts run by module name; all three levels are .scad',
+      href: '/engine/scad/#nextastrobot',
+    },
+  ],
 } as const;

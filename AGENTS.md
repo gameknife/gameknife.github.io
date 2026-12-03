@@ -35,7 +35,7 @@ npm install && npm run dev
 
 除了这 44 条，还硬性要求这些路由存在：
 
-- 关键页：`/`、`/blog/`、`/engine/`、`/works/`、`/resume/`、`/cv/`、`/about/`、`/404.html`
+- 关键页：`/`、`/blog/`、`/projects/`、`/engine/`、`/works/`、`/resume/`、`/cv/`、`/about/`、`/404.html`
 - 旧栏目页（靠 `astro.config.mjs` 的 redirects 接住）：`/gallery/`、`/art/`、`/tech/`、`/life/`
 - 英文入口：`/en/`、`/en/about/`（重定向到 `?lang=en`）、`/en/cv/`（实页）
 
@@ -182,12 +182,22 @@ legacyUrl: /tech/2025/.../ # 存量文章专用，绝对不要改也不要给新
 
 - 选择记在 `localStorage.lang`；`?lang=en` / `?lang=zh` 会覆盖并记住，发英文链接就用它。
   都没有时看浏览器语言：非中文首访给英文。
-- 只有门面页有英文正文：首页（`home/` 六个区）和 `/about/`（`about.mdx` 里中英各一块）。
+- 只有门面页有英文正文：首页（`home/` 六个区）、`/projects/` 和 `/about/`（`about.mdx` 里中英各一块）。
   页面在 `Base` / `Page` 上标 `bilingual`；没标的页面在英文模式下只切页眉页脚，正文上方提示「This page is in Chinese」。
 - 行内短串用 `<T zh="…" en="…" />`（`components/ui/T.astro`），成段的在块元素上加 `class="l-en" lang="en"`。
   `aria-label` / `alt` 不能靠 CSS 显隐，写成 `data-label-en` / `data-alt-en`，脚本切换时换。
 - **改了门面页的中文，记得对一下英文那块** —— 两边不会自动同步。
 - `/en/cv/` 是独立的英文简历（打印产物），不参与切换。
+
+## 项目页
+
+导航里的「项目」是 `/projects/`：全部软件与游戏的一页入口，分「引擎 / 游戏 / 应用」三节，
+每项一张图、一句话、几个链接，详情交给各自的网站或 `/engine/` 下的页面。
+`/engine/` 与 `/engine/scad/` 归在这一格下（`site.ts` nav 的 `also` 字段让它们也点亮「项目」）。
+
+加新东西时只改数据：游戏往 `data/engine.ts` 的 `games` 加一条，Keep 系应用往 `data/keepsuite.ts` 加一条，
+封面图放 `src/assets/projects/`，在 `projects.astro`（应用还有 `home/Tools.astro`）的图表里按 `id` 对上。
+不属于这两类的，在 `projects.astro` 里新开一节，编号顺延。
 
 ## 两个页面是特例
 
@@ -209,7 +219,8 @@ src/
   data/site.ts       站点唯一配置源：域名 / 导航 / 社交 / 定位语 / Giscus / 统计
   data/cv.ts         A4 简历数据 —— 同时驱动 /cv/ 页面与 CI 导出的 PDF
   data/resume.ts     网页版长简历数据
-  data/engine.ts     gkNextEngine 指标 / 特性 / 子项目
+  data/engine.ts     gkNextEngine 指标 / 特性 / 子项目 / 用它做的游戏（games）
+  data/keepsuite.ts  知系 · Keep Suite 四个应用，首页与 /projects/ 共用
   lib/posts.ts       文章查询与 URL 规则，draft / unlisted 过滤都在这
   lib/tags.ts        标签配色：哈希到 12 个色槽，同一标签全站同色
   assets/blog/       正文引用的图（相对路径引用，缺图会让 build 失败）
@@ -217,7 +228,7 @@ src/
   assets/works/      作品集图
   layouts/           Base · Page · Post · Standalone
   components/        home（首页各区）· blog · ui
-  pages/             路由：/ · blog/ · works/ · engine · about · resume · cv · en/cv（英文简历）
+  pages/             路由：/ · blog/ · projects · engine（+ engine/scad）· works/ · about · resume · cv · en/cv（英文简历）
   pages/og/          OG 图动态生成
   pages/[...legacy]  44 篇存量文章按原路径出页
   styles/global.css  设计 token；resume.css / cv.css 只作用于各自页面

@@ -1,4 +1,4 @@
-// 知系 · Keep Suite：三个各自有独立站点的桌面应用。首页「二 · 工具」的中英文都从这里取。
+// 知系 · Keep Suite：四个各自有独立站点的桌面应用。首页「二 · 工具」与 /projects/ 的中英文都从这里取。
 // 口径取自各项目官网的 <meta description> 与 README，改动以那边为准。
 
 export const keepSuite = {
@@ -43,6 +43,19 @@ export const keepSuite = {
       platforms_en: 'Desktop',
       site: 'https://gameknife.github.io/KeepDesk/',
       repo: 'https://github.com/gameknife/KeepDesk',
+    },
+    {
+      id: 'keepflow',
+      zh: '知脉',
+      en: 'KeepFlow',
+      role: 'AI 结对开发的手记',
+      role_en: 'A dev journal for pairing with AI',
+      scope: '本地仓库 · Claude Code / Codex / Antigravity 会话 · GitHub 协作',
+      scope_en: 'Local repos · Claude Code / Codex / Antigravity sessions · GitHub collaboration',
+      platforms: '桌面',
+      platforms_en: 'Desktop',
+      site: 'https://gameknife.github.io/KeepFlow/',
+      repo: 'https://github.com/gameknife/KeepFlow',
     },
   ],
 } as const;

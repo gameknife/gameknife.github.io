@@ -30,7 +30,8 @@ export const site = {
 
   nav: [
     { label: '首页', label_en: 'Home',   href: '/' },
-    { label: '引擎', label_en: 'Engine',   href: '/engine/' },
+    // 所有软件与游戏的入口。gkNextEngine 的 /engine/ 是它下面的一页，在那里也点亮这一格。
+    { label: '项目', label_en: 'Projects', href: '/projects/', also: ['/engine/'] },
     { label: '博客', label_en: 'Blog',   href: '/blog/' },
     { label: '作品', label_en: 'Works',   href: '/works/' },
     { label: '简历', label_en: 'Resume',   href: '/resume/' },

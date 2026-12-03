@@ -37,8 +37,9 @@ src/
     site.ts         站点唯一配置源：域名 / 导航 / 社交 / 定位语 / Giscus / 统计
     cv.ts           A4 简历数据 —— 同时驱动 /cv/ 页面与 CI 导出的 PDF
     resume.ts       网页版长简历数据
-    engine.ts       gkNextEngine 指标 / 特性 / 子项目
-  assets/           blog（正文配图）· projects（简历与首页引擎区）· works（作品集）
+    engine.ts       gkNextEngine 指标 / 特性 / 子项目 / 游戏
+    keepsuite.ts    知系 · Keep Suite 应用列表
+  assets/           blog（正文配图）· projects（简历、首页与 /projects/ 的封面）· works（作品集）
   components/       home · blog · ui
   layouts/          Base · Page · Post · Standalone（/cv/ 专用）
   pages/            路由，含 og/ 分享图；英文是原地切换，见 AGENTS.md「中英双语」

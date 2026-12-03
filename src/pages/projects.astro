@@ -1,0 +1,194 @@
+---
+// /projects/ —— 我写的全部软件与游戏的入口：引擎、用引擎做的游戏、桌面应用。
+// 每一项只给一句简介和链接，详情在各自的网站或 /engine/ 下的页面。
+// 数据分别来自 data/engine.ts（引擎与 games）和 data/keepsuite.ts（应用），这里不另立口径。
+// 以后加新软件：同类就往对应数据里加一条；新的一类就在下面加一节，编号顺延。
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import T from '../components/ui/T.astro';
+import { engine } from '../data/engine';
+import { keepSuite } from '../data/keepsuite';
+
+import confroom from '../assets/projects/confroom.webp';
+import keepwise from '../assets/projects/keepwise.webp';
+import keeppace from '../assets/projects/keeppace.webp';
+import keepdesk from '../assets/projects/keepdesk.webp';
+import keepflow from '../assets/projects/keepflow.webp';
+import nextastrobot from '../assets/projects/nextastrobot.webp';
+import loket from '../assets/scad/scad-loket-courtyard.webp';
+import brotato from '../assets/scad/scad-brotato-horde.webp';
+
+const appShots: Record<string, ImageMetadata> = { keepwise, keeppace, keepdesk, keepflow };
+const gameShots: Record<string, ImageMetadata> = { nextdayz: loket, brotato3d: brotato, nextastrobot };
+
+const description =
+  '易恺铭写的软件与游戏：C++20 + Vulkan 渲染引擎 gkNextEngine，用它做的几个游戏，以及知系 · Keep Suite 的四个桌面应用。';
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: [
+    { name: engine.name, url: engine.docs },
+    ...keepSuite.apps.map((a) => ({ name: `${a.zh} · ${a.en}`, url: a.site })),
+  ].map((it, i) => ({ '@type': 'ListItem', position: i + 1, ...it })),
+};
+---
+<Base title="项目" titleEn="Projects" description={description} jsonLd={itemList} bilingual>
+  <div class="shell wrap">
+    <header class="head">
+      <div class="marker">Projects</div>
+      <h1><T zh="项目" en="Projects" /></h1>
+      <p class="lede l-zh">
+        工作之外写的东西都在这里：一个渲染引擎，拿它做的几个游戏，还有几个我自己每天在用的桌面应用。
+        每一项都有自己的网站或仓库，这一页只放一句话简介和入口。
+      </p>
+      <p class="lede l-en" lang="en">
+        Everything I build outside of work lives here: a rendering engine, a few games made with it,
+        and some desktop apps I use every day. Each has its own site or repository; this page is just a one-line
+        summary and a way in.
+      </p>
+    </header>
+
+    <!-- 一 · 引擎 -->
+    <section class="grp">
+      <div class="gh">
+        <p class="marker"><T zh="一 · 引擎" en="I · Engine" /></p>
+      </div>
+      <div class="feature">
+        <a class="shot" href="/engine/">
+          <Image src={confroom} alt="会议室场景的实时路径追踪结果" data-alt-en="Conference room scene, real-time path traced" widths={[700, 1400]} sizes="(max-width: 860px) 100vw, 700px" loading="lazy" />
+        </a>
+        <div class="txt">
+          <h2><a href="/engine/">{engine.name}</a></h2>
+          <p class="kind tabular"><T zh={`C++20 · Vulkan · 自 ${engine.since}`} en={`C++20 · Vulkan · since ${engine.since}`} /></p>
+          <p class="l-zh">
+            从零写的混合渲染引擎，实时路径追踪加时域降噪，一方代码控制在 5 万行以内。
+            关卡、角色和动作可以直接用 OpenSCAD 文本来写。
+          </p>
+          <p class="l-en" lang="en">
+            A hybrid renderer written from scratch: real-time path tracing with temporal denoising,
+            first-party code kept under 50k lines. Levels, characters and animation can be written as OpenSCAD text.
+          </p>
+          <p class="links">
+            <a class="quiet-link" href="/engine/"><T zh="项目背后" en="Behind the project" /></a>
+            <a class="quiet-link" href="/engine/scad/"><T zh="OpenSCAD 工作流" en="OpenSCAD workflow" /></a>
+            <a class="quiet-link" href={engine.docs} rel="noopener" target="_blank"><T zh="项目网站" en="Project site" /></a>
+            <a class="quiet-link" href={engine.repo} rel="noopener" target="_blank"><T zh="源码" en="Source" /></a>
+          </p>
+          <p class="zh-note l-en" lang="en">The two pages on this site are in Chinese.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二 · 游戏 -->
+    <section class="grp">
+      <div class="gh">
+        <p class="marker"><T zh="二 · 游戏" en="II · Games" /></p>
+        <p class="note"><T zh="用 gkNextEngine 做的，品类几乎没有交集" en="Made with gkNextEngine, in genres that barely overlap" /></p>
+      </div>
+      <ul class="grid three">
+        {engine.games.map((g) => (
+          <li>
+            <a class="card" href={g.href}>
+              <Image src={gameShots[g.id]} alt={`${g.name} 游戏画面`} data-alt-en={`${g.name} gameplay`} widths={[380, 760]} sizes="(max-width: 860px) 100vw, 380px" loading="lazy" />
+              <span class="wall-label">
+                <b>{g.name}</b>
+                <i><T zh={g.genre} en={g.genre_en} /></i>
+                <span><T zh={g.line} en={g.line_en} /></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 三 · 应用 -->
+    <section class="grp">
+      <div class="gh">
+        <p class="marker"><T zh="三 · 应用" en="III · Apps" /></p>
+        <p class="note"><T zh={keepSuite.name} en="Keep Suite" /></p>
+      </div>
+      <ul class="grid two">
+        {keepSuite.apps.map((a) => (
+          <li>
+            <a class="card" href={a.site} rel="noopener" target="_blank">
+              <Image src={appShots[a.id]} alt={`${a.zh} ${a.en} 桌面端界面`} data-alt-en={`${a.en} desktop interface`} widths={[560, 1120]} sizes="(max-width: 860px) 100vw, 560px" loading="lazy" />
+              <span class="wall-label">
+                <b><span class="l-zh">{a.zh} </span>{a.en}</b>
+                <i><T zh={a.role} en={a.role_en} /></i>
+                <span><T zh={a.scope} en={a.scope_en} /></span>
+                <span><T zh={a.platforms} en={a.platforms_en} /></span>
+              </span>
+            </a>
+            <p class="links small">
+              <a class="quiet-link" href={a.site} rel="noopener" target="_blank"><T zh="网站与下载" en="Site & download" /></a>
+              <a class="quiet-link" href={a.repo} rel="noopener" target="_blank"><T zh="源码" en="Source" /></a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="tail l-zh">
+        四个共用一套 <a class="quiet-link" href={keepSuite.kit} rel="noopener" target="_blank">keep-suite-kit</a>，
+        界面规范、窗口壳和端到端加密的多端同步都在里面，技术栈是 Tauri 2 + React + Rust。
+        都是本地应用，数据存在自己的设备上。
+      </p>
+      <p class="tail l-en" lang="en">
+        All four share <a class="quiet-link" href={keepSuite.kit} rel="noopener" target="_blank">keep-suite-kit</a>,
+        which holds the UI conventions, the window shell and end-to-end encrypted sync across devices.
+        The stack is Tauri 2 + React + Rust. They are local apps; the data stays on your own devices.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wrap { padding-block: 3.5rem 2rem; }
+  .head { margin-bottom: 1rem; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin-top: .5rem; }
+  .lede { margin: .9rem 0 0; color: var(--muted); font-size: 1rem; max-width: 52ch; line-height: 1.75; }
+
+  .grp { padding-top: 2.5rem; margin-top: 2.5rem; border-top: 1px solid var(--line-soft); }
+  .gh { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+  .gh .note { margin: 0; font-size: .84rem; color: var(--muted); }
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.6rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .shot { display: block; }
+  .feature :global(img) { width: 100%; height: auto; border-radius: 2px; transition: opacity .2s; }
+  .shot:hover :global(img) { opacity: .88; }
+  .txt h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin: 0; }
+  .txt h2 a { color: inherit; text-decoration: none; }
+  .txt h2 a:hover { color: var(--accent); }
+  .kind { margin: .5rem 0 0; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted); }
+  .txt p:not(.kind):not(.links):not(.zh-note) { margin: 1.1rem 0 0; font-size: .97rem; line-height: 1.85; color: var(--ink-2); max-width: 46ch; }
+  .zh-note { margin: .9rem 0 0; font-size: .78rem; color: var(--muted); }
+
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(1.6rem, 3vw, 2.4rem) clamp(1rem, 3vw, 2.2rem); align-items: start; }
+  .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { display: block; color: inherit; text-decoration: none; }
+  .card :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    transition: opacity .2s;
+  }
+  .card:hover :global(img) { opacity: .88; }
+  .card:hover b { color: var(--accent); }
+
+  .links { display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 1.6rem 0 0; }
+  .links.small { margin-top: .9rem; gap: 1.2rem; }
+  .tail { margin: 2.4rem 0 0; max-width: 60ch; font-size: .95rem; line-height: 1.85; color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .feature, .grid.three, .grid.two { grid-template-columns: 1fr; }
+  }
+</style>
